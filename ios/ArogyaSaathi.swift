@@ -6,6 +6,8 @@
 import SwiftUI
 import PhotosUI
 import AVFoundation
+import MapKit
+import CoreLocation
 
 // MARK: - Config
 
@@ -209,6 +211,173 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
+// MARK: - Nearest health centre (Apple MapKit: free, no API key)
+// Info.plist needs: NSLocationWhenInUseUsageDescription = "To find the nearest health centre"
+
+@MainActor
+final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDelegate {
+    @Published var location: CLLocation?
+    @Published var denied = false
+    private let manager = CLLocationManager()
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+
+    func request() {
+        manager.requestWhenInUseAuthorization()
+        manager.requestLocation()
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        let last = locations.last
+        Task { @MainActor in self.location = last }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        print("Location error: \(error.localizedDescription)")
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in
+            self.denied = (status == .denied || status == .restricted)
+            if status == .authorizedWhenInUse || status == .authorizedAlways {
+                self.manager.requestLocation()
+            }
+        }
+    }
+}
+
+struct HealthCentre: Identifiable {
+    let id = UUID()
+    let item: MKMapItem
+    let distance: CLLocationDistance   // metres
+
+    var name: String { item.name ?? "Health centre" }
+    var coordinate: CLLocationCoordinate2D { item.placemark.coordinate }
+    var distanceText: String {
+        distance < 1000 ? "\(Int(distance)) m away" : String(format: "%.1f km away", distance / 1000)
+    }
+}
+
+enum HealthCentreSearch {
+    /// Searches government centres first, then any hospital, and returns the 5 closest.
+    static func nearest(to location: CLLocation) async -> [HealthCentre] {
+        let queries = ["primary health centre", "community health centre", "government hospital", "hospital"]
+        var found: [String: HealthCentre] = [:]
+        for query in queries {
+            let request = MKLocalSearch.Request()
+            request.naturalLanguageQuery = query
+            request.region = MKCoordinateRegion(center: location.coordinate,
+                                                latitudinalMeters: 25_000, longitudinalMeters: 25_000)
+            request.resultTypes = .pointOfInterest
+            guard let response = try? await MKLocalSearch(request: request).start() else { continue }
+            for item in response.mapItems {
+                let coord = item.placemark.coordinate
+                let place = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
+                let key = (item.name ?? "") + "\(Int(coord.latitude * 1000))\(Int(coord.longitude * 1000))"
+                if found[key] == nil {
+                    found[key] = HealthCentre(item: item, distance: place.distance(from: location))
+                }
+            }
+            if found.count >= 5 { break }   // enough results, stop early
+        }
+        return Array(found.values.sorted { $0.distance < $1.distance }.prefix(5))
+    }
+}
+
+struct NearestHealthCentreView: View {
+    @StateObject private var locator = LocationProvider()
+    @State private var centres: [HealthCentre] = []
+    @State private var isSearching = false
+    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Map(position: $camera) {
+                    UserAnnotation()
+                    ForEach(centres) { c in
+                        Marker(c.name, systemImage: "cross.case.fill", coordinate: c.coordinate)
+                            .tint(.red)
+                    }
+                }
+                .frame(height: 260)
+
+                List {
+                    Section {
+                        Button {
+                            openURL(URL(string: "tel://108")!)
+                        } label: {
+                            Label("Call ambulance (108)", systemImage: "phone.fill")
+                                .font(.headline).foregroundStyle(.red)
+                        }
+                    }
+
+                    if locator.denied {
+                        Section {
+                            Text("Location is off. Turn it on in Settings, or search in Apple Maps.")
+                            Button("Search in Apple Maps") {
+                                openURL(URL(string: "maps://?q=primary%20health%20centre")!)
+                            }
+                        }
+                    } else if isSearching || (centres.isEmpty && locator.location == nil) {
+                        HStack { ProgressView(); Text("Finding health centres near you…") }
+                    } else if centres.isEmpty {
+                        Button("No results nearby. Search in Apple Maps") {
+                            openURL(URL(string: "maps://?q=hospital")!)
+                        }
+                    }
+
+                    ForEach(centres) { c in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(c.name).font(.headline)
+                            Text(c.distanceText).font(.subheadline).foregroundStyle(.secondary)
+                            HStack {
+                                Button {
+                                    c.item.openInMaps(launchOptions: [
+                                        MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
+                                    ])
+                                } label: {
+                                    Label("Directions", systemImage: "arrow.triangle.turn.up.right.circle.fill")
+                                }
+                                .buttonStyle(.borderedProminent)
+
+                                if let phone = c.item.phoneNumber,
+                                   let url = URL(string: "tel://" + phone.filter { $0.isNumber || $0 == "+" }) {
+                                    Button {
+                                        openURL(url)
+                                    } label: {
+                                        Label("Call", systemImage: "phone.fill")
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                            }
+                            .font(.subheadline)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .navigationTitle("Nearest health centre")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear { locator.request() }
+            .onChange(of: locator.location) { _, loc in
+                guard let loc, centres.isEmpty, !isSearching else { return }
+                Task {
+                    isSearching = true
+                    centres = await HealthCentreSearch.nearest(to: loc)
+                    isSearching = false
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Main screen
 
 struct PrescriptionScreen: View {
@@ -216,6 +385,7 @@ struct PrescriptionScreen: View {
     @StateObject private var speaker = Speaker()
     @State private var photoItem: PhotosPickerItem?
     @State private var showCamera = false
+    @State private var showHealthCentres = false
 
     var body: some View {
         NavigationStack {
@@ -262,6 +432,19 @@ struct PrescriptionScreen: View {
                 .padding()
             }
             .navigationTitle("ArogyaSaathi")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showHealthCentres = true
+                    } label: {
+                        Label("Nearest health centre", systemImage: "cross.case.fill")
+                    }
+                    .tint(.red)
+                }
+            }
+            .sheet(isPresented: $showHealthCentres) {
+                NearestHealthCentreView()
+            }
             .sheet(isPresented: $showCamera) {
                 CameraPicker { img in Task { await vm.analyse(img) } }.ignoresSafeArea()
             }

@@ -15,6 +15,7 @@ Built for the Gemini 4 Sprints (Google DeepMind and Google Cloud), Bengaluru, 27
 | Speak the explanation aloud (Gemini TTS, on-device voice fallback) | Working |
 | Flag unusual medicines (e.g. an injection-only drug written as a tablet) | Working |
 | Dose reminders | In progress |
+| Nearest health centre on a map, directions, call 108 (Apple MapKit) | Built, testing |
 | Red-flag symptom alert to ASHA worker | In progress |
 
 ## Google stack
@@ -42,3 +43,5 @@ curl -s -F "text=ನಮಸ್ಕಾರ" -F "lang=Kannada" http://127.0.0.1:8000/
 ## iOS app
 
 `ios/ArogyaSaathi.swift` is a single-file SwiftUI app (iOS 17+). Set `Config.baseURL` to the Mac's Wi-Fi IP.
+
+Info.plist keys: `NSCameraUsageDescription`, `NSLocalNetworkUsageDescription`, `NSLocationWhenInUseUsageDescription`, and for the local demo server `NSAppTransportSecurity` > `NSAllowsArbitraryLoads`.
