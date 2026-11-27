@@ -29,9 +29,13 @@ Built for the Gemini 4 Sprints (Google DeepMind and Google Cloud), Bengaluru, 27
 ```bash
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-export GEMINI_API_KEY="your-key"
+echo 'GEMINI_API_KEY=your-key' > .env   # gitignored
+set -a && source .env && set +a
+python check_access.py          # which Gemini 4 models + Decisions API this key reaches
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+Model: `gemini-4-neon` by default (override with `MODEL=...`). If the key has no Gemini 4 access, it falls back to Hydrogen, then Gemini 3.x Flash.
 
 Test:
 
@@ -42,6 +46,6 @@ curl -s -F "text=ನಮಸ್ಕಾರ" -F "lang=Kannada" http://127.0.0.1:8000/
 
 ## iOS app
 
-`ios/ArogyaSaathi.swift` is a single-file SwiftUI app (iOS 17+). Set `Config.baseURL` to the Mac's Wi-Fi IP.
+SwiftUI app (iOS 17+). Generate the Xcode project with `cd ios && xcodegen` (`brew install xcodegen`), then open `ArogyaSaathi.xcodeproj`. Set `Config.baseURL` in `ios/ArogyaSaathi.swift` to the Mac's Wi-Fi IP (`ipconfig getifaddr en0`).
 
-Info.plist keys: `NSCameraUsageDescription`, `NSLocalNetworkUsageDescription`, `NSLocationWhenInUseUsageDescription`, and for the local demo server `NSAppTransportSecurity` > `NSAllowsArbitraryLoads`.
+Info.plist keys (camera, location, local network, ATS for the local demo server) live in `ios/project.yml`.

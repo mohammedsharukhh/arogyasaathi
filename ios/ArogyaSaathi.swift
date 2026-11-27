@@ -1,7 +1,6 @@
 //  ArogyaSaathi.swift
-//  Drop this one file into a new SwiftUI app (iOS 17+). It contains:
-//  models, API client, speaker, view model, camera picker and the main screen.
-//  In your App struct, use:  WindowGroup { PrescriptionScreen() }
+//  Models, API client, camera picker and nearest health centre map.
+//  The main screen, speaker and view model live in PrescriptionScreen.swift.
 
 import SwiftUI
 import PhotosUI
@@ -14,7 +13,7 @@ import CoreLocation
 enum Config {
     // Your Mac's Wi-Fi IP (run `ipconfig getifaddr en0` on the Mac).
     // Start the server with: uvicorn main:app --reload --host 0.0.0.0 --port 8000
-    static let baseURL = URL(string: "http://192.168.1.5:8000")!
+    static let baseURL = URL(string: "https://arogyasaathi-api-187601033121.asia-south1.run.app")!   // Cloud Run (laptop fallback: http://<Mac IP>:8000)
 }
 
 // MARK: - Models (match main.py)
@@ -97,91 +96,47 @@ struct API {
     func speak(_ text: String, lang: Language) async throws -> Data {
         try await send(multipart("speak", fields: ["text": text, "lang": lang.rawValue]))
     }
+
+    func checkSymptoms(_ text: String, lang: Language) async throws -> SymptomCheck {
+        // shortcut: one demo household for the hackathon; replace with the patient's household id once there are accounts.
+        let req = multipart("check-symptoms", fields: ["symptoms": text, "lang": lang.rawValue, "household": "demo-lakshmamma"])
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(SymptomCheck.self, from: try await send(req))
+    }
+
+    func teachBack(audio: Data, mime: String, medicines: [Medicine], lang: Language) async throws -> TeachBackResult {
+        let meds = medicines.map { ["name": $0.name, "times": $0.times, "with_food": $0.withFood] as [String: Any] }
+        let json = String(data: try JSONSerialization.data(withJSONObject: meds), encoding: .utf8) ?? "[]"
+        let req = multipart("teach-back", fields: ["medicines": json, "lang": lang.rawValue], file: ("audio", audio, mime))
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(TeachBackResult.self, from: try await send(req))
+    }
+}
+
+/// Answer of /teach-back: did the patient say each medicine's timing right (Gemini Decision 1).
+struct TeachBackResult: Codable {
+    struct Item: Codable { let index: Int; let understood: Bool; let probability: Double }
+    let heardSpeech: Bool
+    let medicines: [Item]
+    let understoodCount: Int
+    let total: Int
+    let latencyMs: Int
+}
+
+/// Answer of /check-symptoms (Gemini Decision 1 + safety word list).
+struct SymptomCheck: Codable {
+    let risk: String            // "high" | "medium" | "low"
+    let confidence: Double
+    let adviceLocal: String
+    let alertSent: Bool
+    let decidedBy: String       // "gemini-decision-1" | "keywords" | "offline"
+    let latencyMs: Int
 }
 
 private extension Data {
     mutating func append(_ s: String) { append(s.data(using: .utf8)!) }
-}
-
-// MARK: - Speaker (on-device voice first, Gemini TTS from the server as fallback)
-
-@MainActor
-final class Speaker: ObservableObject {
-    @Published var isSpeaking = false
-    private let synth = AVSpeechSynthesizer()
-    private var player: AVAudioPlayer?
-
-    init() {
-        // Play even when the phone is on silent.
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-        try? AVAudioSession.sharedInstance().setActive(true)
-    }
-
-    func speak(_ text: String, lang: Language, api: API) async {
-        stop()
-        isSpeaking = true
-        if let voice = AVSpeechSynthesisVoice(language: lang.voiceCode) {
-            let u = AVSpeechUtterance(string: text)
-            u.voice = voice
-            u.rate = 0.42
-            synth.speak(u)
-            isSpeaking = false
-            return
-        }
-        // No on-device voice (common for Kannada): ask the server.
-        do {
-            let wav = try await api.speak(text, lang: lang)
-            player = try AVAudioPlayer(data: wav)
-            player?.play()
-        } catch {
-            print("Speak failed: \(error.localizedDescription)")
-        }
-        isSpeaking = false
-    }
-
-    func stop() {
-        synth.stopSpeaking(at: .immediate)
-        player?.stop()
-    }
-}
-
-// MARK: - View model
-
-@MainActor
-final class PrescriptionViewModel: ObservableObject {
-    @Published var image: UIImage?
-    @Published var result: Prescription?
-    @Published var isLoading = false
-    @Published var errorText: String?
-    @Published var language: Language = .kannada
-
-    let api = API()
-
-    func analyse(_ img: UIImage) async {
-        image = img
-        result = nil
-        errorText = nil
-        isLoading = true
-        defer { isLoading = false }
-        guard let jpeg = img.resized(maxSide: 1600).jpegData(compressionQuality: 0.6) else {
-            errorText = "Could not read this image."
-            return
-        }
-        do {
-            result = try await api.readPrescription(jpeg: jpeg, lang: language)
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-}
-
-private extension UIImage {
-    func resized(maxSide: CGFloat) -> UIImage {
-        let scale = min(1, maxSide / max(size.width, size.height))
-        guard scale < 1 else { return self }
-        let newSize = CGSize(width: size.width * scale, height: size.height * scale)
-        return UIGraphicsImageRenderer(size: newSize).image { _ in draw(in: CGRect(origin: .zero, size: newSize)) }
-    }
 }
 
 // MARK: - Camera picker
@@ -374,145 +329,6 @@ struct NearestHealthCentreView: View {
                     isSearching = false
                 }
             }
-        }
-    }
-}
-
-// MARK: - Main screen
-
-struct PrescriptionScreen: View {
-    @StateObject private var vm = PrescriptionViewModel()
-    @StateObject private var speaker = Speaker()
-    @State private var photoItem: PhotosPickerItem?
-    @State private var showCamera = false
-    @State private var showHealthCentres = false
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Picker("Language", selection: $vm.language) {
-                        ForEach(Language.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-
-                    HStack(spacing: 12) {
-                        Button {
-                            showCamera = true
-                        } label: {
-                            Label("Take photo", systemImage: "camera.fill").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-
-                        PhotosPicker(selection: $photoItem, matching: .images) {
-                            Label("Choose photo", systemImage: "photo").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .controlSize(.large)
-
-                    if let img = vm.image {
-                        Image(uiImage: img)
-                            .resizable().scaledToFit()
-                            .frame(maxHeight: 220)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-
-                    if vm.isLoading {
-                        HStack { ProgressView(); Text("Reading your prescription…") }
-                    }
-
-                    if let err = vm.errorText {
-                        Text(err).foregroundStyle(.red).font(.callout)
-                    }
-
-                    if let rx = vm.result { resultView(rx) }
-                }
-                .padding()
-            }
-            .navigationTitle("ArogyaSaathi")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showHealthCentres = true
-                    } label: {
-                        Label("Nearest health centre", systemImage: "cross.case.fill")
-                    }
-                    .tint(.red)
-                }
-            }
-            .sheet(isPresented: $showHealthCentres) {
-                NearestHealthCentreView()
-            }
-            .sheet(isPresented: $showCamera) {
-                CameraPicker { img in Task { await vm.analyse(img) } }.ignoresSafeArea()
-            }
-            .onChange(of: photoItem) { _, item in
-                Task {
-                    if let data = try? await item?.loadTransferable(type: Data.self),
-                       let img = UIImage(data: data) {
-                        await vm.analyse(img)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func resultView(_ rx: Prescription) -> some View {
-        if !rx.medicines.isEmpty {
-            Button {
-                let all = rx.medicines.map(\.explanationLocal).joined(separator: " ")
-                Task { await speaker.speak(all, lang: vm.language, api: vm.api) }
-            } label: {
-                Label(speaker.isSpeaking ? "Loading voice…" : "Read all aloud",
-                      systemImage: "speaker.wave.2.fill")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-            .controlSize(.large)
-        }
-
-        ForEach(rx.medicines) { med in
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(med.name).font(.headline)
-                    Spacer()
-                    Button {
-                        Task { await speaker.speak(med.explanationLocal, lang: vm.language, api: vm.api) }
-                    } label: {
-                        Image(systemName: "speaker.wave.2.circle.fill").font(.title)
-                    }
-                }
-                Text(med.purpose).font(.subheadline).foregroundStyle(.secondary)
-                Text(med.explanationLocal).font(.body)
-                HStack(spacing: 12) {
-                    Label(med.times.joined(separator: ", "), systemImage: "clock")
-                    Label(med.foodText, systemImage: "fork.knife")
-                    if let d = med.durationDays { Label("\(d) days", systemImage: "calendar") }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-        }
-
-        if !rx.unclearItems.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Please confirm with your doctor or pharmacist", systemImage: "exclamationmark.triangle.fill")
-                    .font(.headline).foregroundStyle(.orange)
-                ForEach(rx.unclearItems, id: \.self) { Text("• \($0)").font(.callout) }
-            }
-            .padding()
-            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-        }
-
-        if !rx.warning.isEmpty {
-            Text(rx.warning).font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
