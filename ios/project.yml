@@ -8,19 +8,25 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: .
-        excludes: ["project.yml", "*.xcodeproj", "Info.plist"]
+      - path: ArogyaSaathi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mohammedsharukh.arogyasaathi
         DEVELOPMENT_TEAM: JDGV77HJK6
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: Info.plist
       properties:
         CFBundleDisplayName: ArogyaSaathi
-        UILaunchScreen: {}
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         NSCameraUsageDescription: "To take a photo of your prescription so it can be read and explained."
         NSLocationWhenInUseUsageDescription: "To find the nearest health centre."
         NSMicrophoneUsageDescription: "To hear you say how you will take your medicines, so we can check you understood."

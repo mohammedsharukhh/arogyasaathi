@@ -1,6 +1,9 @@
 import base64
 import io
 import json
+import math
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import os
 import time
 import wave
@@ -22,6 +25,8 @@ FALLBACKS = [MODEL, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash",
              "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 RETRY_ROUNDS = 2          # go through the whole list this many times
 RETRY_WAIT_SECONDS = 4    # pause between rounds
+# Warm, natural voice for elderly patients (Google calls Sulafat "warm"). Change without code via TTS_VOICE.
+TTS_VOICE = os.environ.get("TTS_VOICE", "Sulafat")
 TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"]
 
 # v1beta is needed for speech (TTS) settings and the newest/preview models.
@@ -101,17 +106,24 @@ async def read_prescription(image: UploadFile, lang: str = Form("Kannada")):
     return resp.parsed
 
 
+def tts_input(text: str) -> str:
+    """Exactly what the patient should hear, nothing else."""
+    return text.strip()
+
+
 @app.post("/speak")
 async def speak(text: str = Form(...), lang: str = Form("Kannada")):
-    """Returns a WAV file of the text spoken slowly and clearly in the given language."""
+    """Returns a WAV file of the text spoken in a warm, natural voice.
+    Only the text is sent: TTS models read any added instruction ("read this slowly...") out loud,
+    and they reject separate style instructions. The language comes from the text itself."""
     resp = call_with_fallback(
         TTS_MODELS,
-        contents=f"Read this aloud slowly and clearly in {lang}, like a kind nurse: {text}",
+        contents=tts_input(text),
         config=types.GenerateContentConfig(
             response_modalities=["AUDIO"],
             speech_config=types.SpeechConfig(
                 voice_config=types.VoiceConfig(
-                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore")))),
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=TTS_VOICE)))),
     )
     pcm = resp.candidates[0].content.parts[0].inline_data.data  # 16-bit mono PCM, 24 kHz
     buf = io.BytesIO()
@@ -144,11 +156,14 @@ SYMPTOM_QUESTIONS = {
 }
 
 ADVICE = {
-    "high": {"Kannada": "ಇದು ಅಪಾಯದ ಲಕ್ಷಣ. ಈಗಲೇ 108 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ.",
+    "high": {"English": "This is a danger sign. Call 108 now or go to the nearest hospital.",
+             "Kannada": "ಇದು ಅಪಾಯದ ಲಕ್ಷಣ. ಈಗಲೇ 108 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ.",
              "Hindi": "यह खतरे का संकेत है। अभी 108 पर कॉल करें या पास के अस्पताल जाएँ।"},
-    "medium": {"Kannada": "ಇಂದೇ ನಿಮ್ಮ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಭೇಟಿ ಮಾಡಿ. ತೊಂದರೆ ಹೆಚ್ಚಾದರೆ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "medium": {"English": "Please see your ASHA worker today. If it gets worse, call 108.",
+               "Kannada": "ಇಂದೇ ನಿಮ್ಮ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಭೇಟಿ ಮಾಡಿ. ತೊಂದರೆ ಹೆಚ್ಚಾದರೆ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
                "Hindi": "आज ही अपनी आशा दीदी से मिलें। तकलीफ़ बढ़े तो 108 पर कॉल करें।"},
-    "low": {"Kannada": "ವಿಶ್ರಾಂತಿ ಮಾಡಿ, ನೀರು ಕುಡಿಯಿರಿ, ಔಷಧಿ ಸಮಯಕ್ಕೆ ತೆಗೆದುಕೊಳ್ಳಿ. ತೊಂದರೆ ಹೆಚ್ಚಾದರೆ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಕೇಳಿ.",
+    "low": {"English": "Rest, drink water and take your medicines on time. If it gets worse, ask your ASHA worker.",
+            "Kannada": "ವಿಶ್ರಾಂತಿ ಮಾಡಿ, ನೀರು ಕುಡಿಯಿರಿ, ಔಷಧಿ ಸಮಯಕ್ಕೆ ತೆಗೆದುಕೊಳ್ಳಿ. ತೊಂದರೆ ಹೆಚ್ಚಾದರೆ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಕೇಳಿ.",
             "Hindi": "आराम करें, पानी पिएँ, दवा समय पर लें। तकलीफ़ बढ़े तो आशा दीदी से पूछें।"},
 }
 
@@ -248,3 +263,85 @@ async def teach_back(audio: UploadFile, medicines: str = Form(..., max_length=20
     return {"heard_speech": d.answers["speech"].noul >= 0.5, "medicines": results,
             "understood_count": sum(r["understood"] for r in results), "total": len(results),
             "latency_ms": int((time.time() - started) * 1000)}
+
+
+# --- Nearest health centres: Google Places API (New), key stays on the server ---
+
+PLACES_URL = "https://places.googleapis.com/v1/places:searchText"
+PLACES_FIELDS = ("places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,"
+                 "places.currentOpeningHours.openNow,places.googleMapsUri,places.rating,places.types")
+GOVERNMENT_WORDS = ("primary health", "phc", "community health", "chc", "government", "govt", "district hospital",
+                    "taluk hospital", "general hospital", "esi hospital")
+
+
+def is_government(name: str) -> bool:
+    """Free public facilities are what a rural patient usually needs first."""
+    n = name.lower()
+    return any(w in n for w in GOVERNMENT_WORDS)
+
+
+def is_pharmacy_only(types: list[str], name: str = "") -> bool:
+    """Medicine shops are not where you get treated (Google does not always tag them as pharmacies)."""
+    if any(w in name.lower() for w in ("janaushadhi", "pharmacy", "chemist", "medical store", "medicals")):
+        return True
+    return any(t in types for t in ("pharmacy", "drugstore")) and not any(t in types for t in ("hospital", "doctor"))
+CENTRE_QUERIES = ["primary health centre", "community health centre", "government hospital"]
+
+
+def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
+    """Great-circle distance in metres."""
+    r = 6_371_000
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return int(2 * r * math.asin(math.sqrt(a)))
+
+
+def _places_search(query: str, lat: float, lng: float, key: str) -> list[dict]:
+    body = json.dumps({"textQuery": query, "maxResultCount": 10, "languageCode": "en",
+                       "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lng}, "radius": 25000.0}}})
+    req = urllib.request.Request(PLACES_URL, data=body.encode(), method="POST", headers={
+        "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": PLACES_FIELDS})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.load(resp).get("places", [])
+
+
+@app.post("/nearby-centres")
+def nearby_centres(lat: float = Form(...), lng: float = Form(...)):
+    """Location comes in the body (not the URL) so it never lands in request logs."""
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise HTTPException(status_code=400, detail="lat/lng out of range")
+    key = os.environ.get("MAPS_API_KEY")
+    if not key:
+        raise HTTPException(status_code=503, detail="Maps not configured")  # the app falls back to Apple Maps
+    with ThreadPoolExecutor(max_workers=len(CENTRE_QUERIES)) as pool:
+        batches = list(pool.map(lambda q: _try_search(q, lat, lng, key), CENTRE_QUERIES))
+    seen, centres = set(), []
+    for place in (p for batch in batches for p in batch):
+        loc = place.get("location") or {}
+        if place.get("id") in seen or "latitude" not in loc or is_pharmacy_only(place.get("types", []), (place.get("displayName") or {}).get("text", "")):
+            continue
+        seen.add(place["id"])
+        name = (place.get("displayName") or {}).get("text", "Health centre")
+        centres.append({
+            "name": name,
+            "government": is_government(name),
+            "address": place.get("formattedAddress", ""),
+            "lat": loc["latitude"], "lng": loc["longitude"],
+            "phone": place.get("nationalPhoneNumber"),
+            "open_now": (place.get("currentOpeningHours") or {}).get("openNow"),
+            "maps_url": place.get("googleMapsUri"),
+            "rating": place.get("rating"),
+            "distance_m": distance_m(lat, lng, loc["latitude"], loc["longitude"]),
+        })
+    if not centres and not any(batches):
+        raise HTTPException(status_code=502, detail="Google Places unavailable")
+    return {"centres": sorted(centres, key=lambda c: c["distance_m"])[:8], "source": "google-places"}
+
+
+def _try_search(query: str, lat: float, lng: float, key: str) -> list[dict]:
+    try:
+        return _places_search(query, lat, lng, key)
+    except Exception as e:  # one failing query should not hide the others
+        print(f"Places search '{query}' failed: {e}")
+        return []

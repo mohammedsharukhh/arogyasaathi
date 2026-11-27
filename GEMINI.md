@@ -16,11 +16,16 @@ A patient in rural Karnataka (e.g. Lakshmamma, 62, cannot read) points her phone
 
 Out of scope: login, accounts, Android, offline mode, real patient data, any diagnosis.
 
-## Repo layout
-- `main.py`: FastAPI backend (already working). Do not change its JSON shape without updating the Swift models.
-- `ios/ArogyaSaathi.swift`: existing SwiftUI code: models, `API` client, `Speaker`, view model, camera picker, nearest health centre map (MapKit), main screen `PrescriptionScreen`.
-- `ios/ArogyaSaathiApp.swift`: `@main` entry.
-- `ios/project.yml`: XcodeGen spec (bundle id, team, Info.plist keys). After adding or removing a Swift file run `cd ios && xcodegen`. Never hand-edit `ArogyaSaathi.xcodeproj`.
+## Repo layout (MVVM)
+- `main.py`: FastAPI backend on Cloud Run. Do not change its JSON shape without updating `Core/Models`.
+- `ios/project.yml`: XcodeGen spec (sources = `ios/ArogyaSaathi`, icon, launch colour, Info.plist keys). After adding/removing a Swift file run `cd ios && xcodegen`. Never hand-edit the `.xcodeproj`.
+- `ios/ArogyaSaathi/App/`: `ArogyaSaathiApp` (entry), `AppModel` (language, onboarding, API, store), `RootView` (splash → onboarding → tabs).
+- `ios/ArogyaSaathi/Core/Models/`: `Language` (English/Kannada/Hindi, `t(en, kn, hi)`), `Prescription` + `Medicine` + `DoseSlot`, `HealthChecks`.
+- `ios/ArogyaSaathi/Core/Networking/APIClient.swift`: the only place that talks to the backend.
+- `ios/ArogyaSaathi/Core/Services/`: `Speaker` (Gemini TTS, on-device fallback), `PrescriptionStore` (saved prescriptions + doses taken, on-device JSON), `ReminderService`, `AudioRecorder`, `LocationService`.
+- `ios/ArogyaSaathi/Core/DesignSystem/`: `Theme` (colours, `.card()`), `Components` (BigButtonLabel, ActionTile, SpeakButton, Chip, EmptyStateView, LanguageMenu, PressableStyle). Reuse these; do not restyle per screen.
+- `ios/ArogyaSaathi/Features/<Feature>/`: one folder per feature with its View(s) and `@Observable` ViewModel: Splash, Onboarding, Main (tabs), Home, Scan, Today, Health, SymptomCheck, TeachBack, Reminders, Settings.
+- Every user-facing string goes through `lang.t("English", "ಕನ್ನಡ", "हिंदी")`.
 
 ## Backend API (base URL in `Config.baseURL`)
 `POST /read-prescription`: multipart: `image` (JPEG, about 0.6 quality, max side 1600 px), `lang` ("Kannada" or "Hindi"). Returns:

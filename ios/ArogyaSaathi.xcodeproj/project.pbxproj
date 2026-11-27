@@ -7,25 +7,221 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0681D7AAA3D6E75B7D9FCF33 /* SymptomCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8798414C1F727ECE2EDDE40E /* SymptomCheckView.swift */; };
-		4479B5BE2B5B462A57E4CD9B /* TeachBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA39F3228E862F5225E7993B /* TeachBack.swift */; };
-		78B9994142604A288CC48064 /* ArogyaSaathi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41673F2B2B03E0B036716D1C /* ArogyaSaathi.swift */; };
-		92A8FF96B07B908EADFBD5D9 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A912F3F81BA31B3E2CE0840 /* Reminders.swift */; };
-		AEDEA90DA3A20C7670B37192 /* PrescriptionScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A8595023AEB0E83BD81664 /* PrescriptionScreen.swift */; };
-		E8197CA27C36647313F2973F /* ArogyaSaathiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2911C632914CF702E2A34AA0 /* ArogyaSaathiApp.swift */; };
+		0160BC2129D0C55C51E3CF83 /* ArogyaSaathiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A820D272BAE54B7E36DFA92 /* ArogyaSaathiApp.swift */; };
+		02DFB856B12B6525E6D2A29D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B472C1E6758D56112D95595 /* Theme.swift */; };
+		08C56C01B871B3DCDDCF7719 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 784EEC90D06E02BA42419F18 /* RootView.swift */; };
+		0BD894076F3711586576D647 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2EF67B1ADD5B62DE9A5EACC /* HomeViewModel.swift */; };
+		11857296F23A9E3777594FE9 /* SymptomCheckViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12A64ED6E4AD68408E60BBD /* SymptomCheckViewModel.swift */; };
+		124F55B5332848CAA0FE4CA3 /* HealthCentresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A6764F892F3409BC8A0B30 /* HealthCentresViewModel.swift */; };
+		33EA72224C501FF524FFDCEA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB1AC7E97B854BE9216A157 /* SettingsView.swift */; };
+		465CD015FCEF9DD94337F7A2 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89AA8FB0070118F151923E14 /* APIClient.swift */; };
+		5030688411CAEB31F1AE5B6C /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84CA1560430F7F0571251FA6 /* ReminderCard.swift */; };
+		58FA3A71BAA15958A93C75C2 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2293DFB503266EDD448A999F /* CameraPicker.swift */; };
+		5A65C73E7C1D8B61B6203759 /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED75D41C32129EBA90392B11 /* Language.swift */; };
+		5E8C1F29604387EC525F4545 /* Prescription.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9194AA09852D8EEE4AA901 /* Prescription.swift */; };
+		60A9A69646BE431FEA0B3DF2 /* ReminderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51142667385A5FFA08182C1F /* ReminderViewModel.swift */; };
+		6A109346F174F0AEC006A473 /* ScanningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA9C0804803C3ED6C66C17C /* ScanningView.swift */; };
+		6C0ACB222E27D308E5BB5305 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE3F54AE9C9888B299DB2AD /* OnboardingView.swift */; };
+		6E6710D2BAE7E9A6BF6F8355 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 793E3C20363225A351415C88 /* TodayView.swift */; };
+		7665F4AC9A8507F819BB9966 /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB7ADEEB86391DE28504A8E /* HealthView.swift */; };
+		78B9485EF2DB0B702A665AAE /* PrescriptionResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9220814AAE8A1741F9AB7C70 /* PrescriptionResultView.swift */; };
+		80AB79A808E80BF4106EA995 /* ScanFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33F32DB1A5A9B2986801BCD3 /* ScanFlowView.swift */; };
+		89472EAB49C8003C8BE87254 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C294B2EA247BEFBF185BFC /* Components.swift */; };
+		8E1C223EA352E873940376A7 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE898FCF7F3EF117271E6A4 /* MainTabView.swift */; };
+		938B903B616F808612EF4A8A /* PrescriptionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8D6CAE9862705F618C0723 /* PrescriptionStore.swift */; };
+		9C022A318ACEE2F7C3E75428 /* TeachBackViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7F37BCE59893444E213862 /* TeachBackViewModel.swift */; };
+		9F87D884725552BC7A071E5E /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30999BD355CD32645FFA1379 /* SplashView.swift */; };
+		A5FFCE137824F832B9738C47 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD06B15539C99289C23B5B8 /* LocationService.swift */; };
+		A75F904B50179A6958D99EBA /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0173C703FA00C3B50E5F3E /* SpeechService.swift */; };
+		A9349479FBE865B98935DCA0 /* HealthChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAABFAD3EEA95D636DCD9CC6 /* HealthChecks.swift */; };
+		B2197F379FAF1117BFE2FEF8 /* MedicineCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D047242F6BBA573CB641196F /* MedicineCard.swift */; };
+		B4556BBF42CAEBB26C566D16 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22993FC8D85282C06EB5C36C /* HomeView.swift */; };
+		BA775BF7270153A39DC9FDF1 /* NearestHealthCentreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8A95366B911C6EF62ABBFB /* NearestHealthCentreView.swift */; };
+		BAEEE67450BD6A96387A68C5 /* ScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD608627F4471635A42EDB1 /* ScanViewModel.swift */; };
+		BE90A90D78EE0D60A88FCBC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 64C1EBE6CD9C59BA91A663B4 /* Assets.xcassets */; };
+		C14469EE76B3ADF8F2EE8844 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A46F7674535E0535BD076C /* AudioRecorder.swift */; };
+		D157AD0F681306445E8354D4 /* ReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56E6DA47B544889CF6C2180 /* ReminderService.swift */; };
+		DA51E8D3D1B0768CE538B9A5 /* TeachBackCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA1FEC0BC65FA330B4D3019 /* TeachBackCard.swift */; };
+		DDC57A677E8E903C13649C01 /* SymptomCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D117D64F935069E2F71776CB /* SymptomCheckView.swift */; };
+		E3D348AE64EA0EE4B9337D78 /* TodayViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A838129661BBA8530057611D /* TodayViewModel.swift */; };
+		FC40434D58FF5CAEB9E50A02 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2062A650CD71381026E2A7F4 /* AppModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1A912F3F81BA31B3E2CE0840 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
-		2911C632914CF702E2A34AA0 /* ArogyaSaathiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArogyaSaathiApp.swift; sourceTree = "<group>"; };
-		41673F2B2B03E0B036716D1C /* ArogyaSaathi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArogyaSaathi.swift; sourceTree = "<group>"; };
-		8798414C1F727ECE2EDDE40E /* SymptomCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymptomCheckView.swift; sourceTree = "<group>"; };
+		2062A650CD71381026E2A7F4 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		2293DFB503266EDD448A999F /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		22993FC8D85282C06EB5C36C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		2A0173C703FA00C3B50E5F3E /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
+		2A820D272BAE54B7E36DFA92 /* ArogyaSaathiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArogyaSaathiApp.swift; sourceTree = "<group>"; };
+		30999BD355CD32645FFA1379 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		33F32DB1A5A9B2986801BCD3 /* ScanFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanFlowView.swift; sourceTree = "<group>"; };
+		3AB1AC7E97B854BE9216A157 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		4BA9C0804803C3ED6C66C17C /* ScanningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanningView.swift; sourceTree = "<group>"; };
+		51142667385A5FFA08182C1F /* ReminderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderViewModel.swift; sourceTree = "<group>"; };
+		5B472C1E6758D56112D95595 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		64C1EBE6CD9C59BA91A663B4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6AB7ADEEB86391DE28504A8E /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
+		6DE898FCF7F3EF117271E6A4 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		784EEC90D06E02BA42419F18 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		793E3C20363225A351415C88 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		84CA1560430F7F0571251FA6 /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
+		89AA8FB0070118F151923E14 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		9220814AAE8A1741F9AB7C70 /* PrescriptionResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionResultView.swift; sourceTree = "<group>"; };
 		92F8BFC650E178C9BA0D00C6 /* ArogyaSaathi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ArogyaSaathi.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		BA39F3228E862F5225E7993B /* TeachBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachBack.swift; sourceTree = "<group>"; };
-		F1A8595023AEB0E83BD81664 /* PrescriptionScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionScreen.swift; sourceTree = "<group>"; };
+		98A46F7674535E0535BD076C /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		9EA1FEC0BC65FA330B4D3019 /* TeachBackCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachBackCard.swift; sourceTree = "<group>"; };
+		A838129661BBA8530057611D /* TodayViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayViewModel.swift; sourceTree = "<group>"; };
+		AAABFAD3EEA95D636DCD9CC6 /* HealthChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthChecks.swift; sourceTree = "<group>"; };
+		AD8D6CAE9862705F618C0723 /* PrescriptionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionStore.swift; sourceTree = "<group>"; };
+		ADD06B15539C99289C23B5B8 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		B0C294B2EA247BEFBF185BFC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		B2EF67B1ADD5B62DE9A5EACC /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		CD8A95366B911C6EF62ABBFB /* NearestHealthCentreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearestHealthCentreView.swift; sourceTree = "<group>"; };
+		CE7F37BCE59893444E213862 /* TeachBackViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachBackViewModel.swift; sourceTree = "<group>"; };
+		D047242F6BBA573CB641196F /* MedicineCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicineCard.swift; sourceTree = "<group>"; };
+		D117D64F935069E2F71776CB /* SymptomCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymptomCheckView.swift; sourceTree = "<group>"; };
+		D12A64ED6E4AD68408E60BBD /* SymptomCheckViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymptomCheckViewModel.swift; sourceTree = "<group>"; };
+		DC9194AA09852D8EEE4AA901 /* Prescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prescription.swift; sourceTree = "<group>"; };
+		E56E6DA47B544889CF6C2180 /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
+		E6A6764F892F3409BC8A0B30 /* HealthCentresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCentresViewModel.swift; sourceTree = "<group>"; };
+		ECD608627F4471635A42EDB1 /* ScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModel.swift; sourceTree = "<group>"; };
+		ED75D41C32129EBA90392B11 /* Language.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Language.swift; sourceTree = "<group>"; };
+		EFE3F54AE9C9888B299DB2AD /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		05C51B7250533CD2AA02C41D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AAABFAD3EEA95D636DCD9CC6 /* HealthChecks.swift */,
+				ED75D41C32129EBA90392B11 /* Language.swift */,
+				DC9194AA09852D8EEE4AA901 /* Prescription.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		0BE7FE0BF59BEE4B4CCEFD96 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				6DE898FCF7F3EF117271E6A4 /* MainTabView.swift */,
+			);
+			path = Main;
+			sourceTree = "<group>";
+		};
+		1A6F302EBB2F99D3946A56C9 /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				793E3C20363225A351415C88 /* TodayView.swift */,
+				A838129661BBA8530057611D /* TodayViewModel.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		1B01D29AFCD06A571025C450 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				8286D8D42A963141C6BE1F80 /* Health */,
+				7619F93895991DFABA9FDFD2 /* Home */,
+				0BE7FE0BF59BEE4B4CCEFD96 /* Main */,
+				FA7CC634E66AE83CDB5F62B7 /* Onboarding */,
+				DB012060589F353817884E62 /* Reminders */,
+				A99E2543E9729A26CCBC9590 /* Scan */,
+				AD5EB7526AE1B412926D0D75 /* Settings */,
+				1C0411E947C2B3662FDD787F /* Splash */,
+				3E921813F675ED673ADE6B47 /* SymptomCheck */,
+				AC38544F9DA32FD56DBEC361 /* TeachBack */,
+				1A6F302EBB2F99D3946A56C9 /* Today */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		1C0411E947C2B3662FDD787F /* Splash */ = {
+			isa = PBXGroup;
+			children = (
+				30999BD355CD32645FFA1379 /* SplashView.swift */,
+			);
+			path = Splash;
+			sourceTree = "<group>";
+		};
+		2251E7B99A4422E344D60D7A /* ArogyaSaathi */ = {
+			isa = PBXGroup;
+			children = (
+				90EEB2909A69A696FA14C421 /* App */,
+				4E25B659E21AD7010103C652 /* Core */,
+				1B01D29AFCD06A571025C450 /* Features */,
+				E66D88FAFC51D2BB1817294D /* Resources */,
+			);
+			path = ArogyaSaathi;
+			sourceTree = "<group>";
+		};
+		33A99921939693041CFC1895 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				89AA8FB0070118F151923E14 /* APIClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		352E78DA5E31CFC8184062C4 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				98A46F7674535E0535BD076C /* AudioRecorder.swift */,
+				ADD06B15539C99289C23B5B8 /* LocationService.swift */,
+				AD8D6CAE9862705F618C0723 /* PrescriptionStore.swift */,
+				E56E6DA47B544889CF6C2180 /* ReminderService.swift */,
+				2A0173C703FA00C3B50E5F3E /* SpeechService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		3E921813F675ED673ADE6B47 /* SymptomCheck */ = {
+			isa = PBXGroup;
+			children = (
+				D117D64F935069E2F71776CB /* SymptomCheckView.swift */,
+				D12A64ED6E4AD68408E60BBD /* SymptomCheckViewModel.swift */,
+			);
+			path = SymptomCheck;
+			sourceTree = "<group>";
+		};
+		4E25B659E21AD7010103C652 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				8AC39D7737B62BD2B3D7EB01 /* DesignSystem */,
+				05C51B7250533CD2AA02C41D /* Models */,
+				33A99921939693041CFC1895 /* Networking */,
+				352E78DA5E31CFC8184062C4 /* Services */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		7619F93895991DFABA9FDFD2 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				22993FC8D85282C06EB5C36C /* HomeView.swift */,
+				B2EF67B1ADD5B62DE9A5EACC /* HomeViewModel.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		8286D8D42A963141C6BE1F80 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				E6A6764F892F3409BC8A0B30 /* HealthCentresViewModel.swift */,
+				6AB7ADEEB86391DE28504A8E /* HealthView.swift */,
+				CD8A95366B911C6EF62ABBFB /* NearestHealthCentreView.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		8AC39D7737B62BD2B3D7EB01 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				B0C294B2EA247BEFBF185BFC /* Components.swift */,
+				5B472C1E6758D56112D95595 /* Theme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
 		8FF2363C1B227F920900553E /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -34,26 +230,77 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		90EEB2909A69A696FA14C421 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2062A650CD71381026E2A7F4 /* AppModel.swift */,
+				2A820D272BAE54B7E36DFA92 /* ArogyaSaathiApp.swift */,
+				784EEC90D06E02BA42419F18 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
 		9617FEB4404AEAC24386D4DF = {
 			isa = PBXGroup;
 			children = (
-				ECBED24C6ADB18CFAE324E0E /* ios */,
+				2251E7B99A4422E344D60D7A /* ArogyaSaathi */,
 				8FF2363C1B227F920900553E /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		ECBED24C6ADB18CFAE324E0E /* ios */ = {
+		A99E2543E9729A26CCBC9590 /* Scan */ = {
 			isa = PBXGroup;
 			children = (
-				41673F2B2B03E0B036716D1C /* ArogyaSaathi.swift */,
-				2911C632914CF702E2A34AA0 /* ArogyaSaathiApp.swift */,
-				F1A8595023AEB0E83BD81664 /* PrescriptionScreen.swift */,
-				1A912F3F81BA31B3E2CE0840 /* Reminders.swift */,
-				8798414C1F727ECE2EDDE40E /* SymptomCheckView.swift */,
-				BA39F3228E862F5225E7993B /* TeachBack.swift */,
+				2293DFB503266EDD448A999F /* CameraPicker.swift */,
+				D047242F6BBA573CB641196F /* MedicineCard.swift */,
+				9220814AAE8A1741F9AB7C70 /* PrescriptionResultView.swift */,
+				33F32DB1A5A9B2986801BCD3 /* ScanFlowView.swift */,
+				4BA9C0804803C3ED6C66C17C /* ScanningView.swift */,
+				ECD608627F4471635A42EDB1 /* ScanViewModel.swift */,
 			);
-			name = ios;
-			path = .;
+			path = Scan;
+			sourceTree = "<group>";
+		};
+		AC38544F9DA32FD56DBEC361 /* TeachBack */ = {
+			isa = PBXGroup;
+			children = (
+				9EA1FEC0BC65FA330B4D3019 /* TeachBackCard.swift */,
+				CE7F37BCE59893444E213862 /* TeachBackViewModel.swift */,
+			);
+			path = TeachBack;
+			sourceTree = "<group>";
+		};
+		AD5EB7526AE1B412926D0D75 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				3AB1AC7E97B854BE9216A157 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		DB012060589F353817884E62 /* Reminders */ = {
+			isa = PBXGroup;
+			children = (
+				84CA1560430F7F0571251FA6 /* ReminderCard.swift */,
+				51142667385A5FFA08182C1F /* ReminderViewModel.swift */,
+			);
+			path = Reminders;
+			sourceTree = "<group>";
+		};
+		E66D88FAFC51D2BB1817294D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				64C1EBE6CD9C59BA91A663B4 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		FA7CC634E66AE83CDB5F62B7 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				EFE3F54AE9C9888B299DB2AD /* OnboardingView.swift */,
+			);
+			path = Onboarding;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -64,6 +311,7 @@
 			buildConfigurationList = 996B8272BC62247124A3480A /* Build configuration list for PBXNativeTarget "ArogyaSaathi" */;
 			buildPhases = (
 				0E5CAE6BC334DF7DAD1CE852 /* Sources */,
+				70454BFE9D550A372A1D0B6D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -110,17 +358,59 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		70454BFE9D550A372A1D0B6D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE90A90D78EE0D60A88FCBC4 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		0E5CAE6BC334DF7DAD1CE852 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				78B9994142604A288CC48064 /* ArogyaSaathi.swift in Sources */,
-				E8197CA27C36647313F2973F /* ArogyaSaathiApp.swift in Sources */,
-				AEDEA90DA3A20C7670B37192 /* PrescriptionScreen.swift in Sources */,
-				92A8FF96B07B908EADFBD5D9 /* Reminders.swift in Sources */,
-				0681D7AAA3D6E75B7D9FCF33 /* SymptomCheckView.swift in Sources */,
-				4479B5BE2B5B462A57E4CD9B /* TeachBack.swift in Sources */,
+				465CD015FCEF9DD94337F7A2 /* APIClient.swift in Sources */,
+				FC40434D58FF5CAEB9E50A02 /* AppModel.swift in Sources */,
+				0160BC2129D0C55C51E3CF83 /* ArogyaSaathiApp.swift in Sources */,
+				C14469EE76B3ADF8F2EE8844 /* AudioRecorder.swift in Sources */,
+				58FA3A71BAA15958A93C75C2 /* CameraPicker.swift in Sources */,
+				89472EAB49C8003C8BE87254 /* Components.swift in Sources */,
+				124F55B5332848CAA0FE4CA3 /* HealthCentresViewModel.swift in Sources */,
+				A9349479FBE865B98935DCA0 /* HealthChecks.swift in Sources */,
+				7665F4AC9A8507F819BB9966 /* HealthView.swift in Sources */,
+				B4556BBF42CAEBB26C566D16 /* HomeView.swift in Sources */,
+				0BD894076F3711586576D647 /* HomeViewModel.swift in Sources */,
+				5A65C73E7C1D8B61B6203759 /* Language.swift in Sources */,
+				A5FFCE137824F832B9738C47 /* LocationService.swift in Sources */,
+				8E1C223EA352E873940376A7 /* MainTabView.swift in Sources */,
+				B2197F379FAF1117BFE2FEF8 /* MedicineCard.swift in Sources */,
+				BA775BF7270153A39DC9FDF1 /* NearestHealthCentreView.swift in Sources */,
+				6C0ACB222E27D308E5BB5305 /* OnboardingView.swift in Sources */,
+				5E8C1F29604387EC525F4545 /* Prescription.swift in Sources */,
+				78B9485EF2DB0B702A665AAE /* PrescriptionResultView.swift in Sources */,
+				938B903B616F808612EF4A8A /* PrescriptionStore.swift in Sources */,
+				5030688411CAEB31F1AE5B6C /* ReminderCard.swift in Sources */,
+				D157AD0F681306445E8354D4 /* ReminderService.swift in Sources */,
+				60A9A69646BE431FEA0B3DF2 /* ReminderViewModel.swift in Sources */,
+				08C56C01B871B3DCDDCF7719 /* RootView.swift in Sources */,
+				80AB79A808E80BF4106EA995 /* ScanFlowView.swift in Sources */,
+				BAEEE67450BD6A96387A68C5 /* ScanViewModel.swift in Sources */,
+				6A109346F174F0AEC006A473 /* ScanningView.swift in Sources */,
+				33EA72224C501FF524FFDCEA /* SettingsView.swift in Sources */,
+				A75F904B50179A6958D99EBA /* SpeechService.swift in Sources */,
+				9F87D884725552BC7A071E5E /* SplashView.swift in Sources */,
+				DDC57A677E8E903C13649C01 /* SymptomCheckView.swift in Sources */,
+				11857296F23A9E3777594FE9 /* SymptomCheckViewModel.swift in Sources */,
+				DA51E8D3D1B0768CE538B9A5 /* TeachBackCard.swift in Sources */,
+				9C022A318ACEE2F7C3E75428 /* TeachBackViewModel.swift in Sources */,
+				02DFB856B12B6525E6D2A29D /* Theme.swift in Sources */,
+				6E6710D2BAE7E9A6BF6F8355 /* TodayView.swift in Sources */,
+				E3D348AE64EA0EE4B9337D78 /* TodayViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,14 +540,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JDGV77HJK6;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mohammedsharukh.arogyasaathi;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -268,14 +561,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JDGV77HJK6;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mohammedsharukh.arogyasaathi;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
