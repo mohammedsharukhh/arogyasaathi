@@ -4,6 +4,8 @@ import SwiftUI
 struct TodayView: View {
     @Environment(AppModel.self) private var app
     @State private var vm = TodayViewModel()
+    @State private var showIdentify = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         let lang = app.language
@@ -24,6 +26,7 @@ struct TodayView: View {
                         .card()
                     } else {
                         ProgressHeader(taken: progress.taken, total: progress.total)
+                        shareRow(lang, taken: progress.taken, total: progress.total)
                         ForEach(vm.sections(store), id: \.slot) { section in
                             HStack(spacing: 10) {
                                 Image(systemName: section.slot.symbol).symbolRenderingMode(.multicolor).font(.title3)
@@ -43,8 +46,43 @@ struct TodayView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle(lang.t("Today", "ಇಂದು", "आज"))
-            .toolbar { ToolbarItem(placement: .primaryAction) { LanguageMenu() } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showIdentify = true } label: { Image(systemName: "pills.circle.fill") }
+                        .accessibilityLabel("Which medicine is this?")
+                }
+                ToolbarItem(placement: .primaryAction) { LanguageMenu() }
+            }
+            .sheet(isPresented: $showIdentify) { IdentifyMedicineView() }
         }
+    }
+
+    /// "Amma took 3 of 4 doses today" for a worried son or daughter, via WhatsApp or any app.
+    @ViewBuilder
+    private func shareRow(_ lang: Language, taken: Int, total: Int) -> some View {
+        let missed = app.store.doses().filter { !app.store.isTaken($0) }.map { "\($0.time) \($0.medicine.name)" }
+        let text = lang.t("ArogyaSaathi: today \(taken) of \(total) doses taken ✓", "ಆರೋಗ್ಯಸಾಥಿ: ಇಂದು \(total) ರಲ್ಲಿ \(taken) ಡೋಸ್ ತೆಗೆದುಕೊಂಡಿದ್ದಾರೆ ✓",
+                          "आरोग्यसाथी: आज \(total) में से \(taken) खुराक ली गई ✓")
+            + (missed.isEmpty ? "" : "\n" + lang.t("Still to take: ", "ಇನ್ನೂ ಬಾಕಿ: ", "अभी बाकी: ") + missed.joined(separator: ", "))
+        HStack(spacing: 10) {
+            if let wa = AppModel.whatsAppURL(app.familyPhone, text: text) {
+                Button { openURL(wa) } label: {
+                    Label(lang.t("Send to \(app.familyName.isEmpty ? "family" : app.familyName)",
+                                 "\(app.familyName.isEmpty ? "ಮನೆಯವರಿಗೆ" : app.familyName) ಕಳುಹಿಸಿ",
+                                 "\(app.familyName.isEmpty ? "परिवार को" : app.familyName) भेजें"),
+                          systemImage: "paperplane.fill")
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+            }
+            ShareLink(item: text) {
+                Label(lang.t("Share", "ಹಂಚಿಕೊಳ್ಳಿ", "शेयर करें"), systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.bordered)
+        }
+        .font(.subheadline.weight(.semibold))
     }
 }
 

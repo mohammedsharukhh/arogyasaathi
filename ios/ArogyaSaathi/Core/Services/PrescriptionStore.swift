@@ -79,6 +79,12 @@ final class PrescriptionStore {
         persist()
     }
 
+    /// From the "Taken ✓" button on a reminder notification.
+    func markTaken(medicineIndex: Int, time: String, prescriptionID: String, on day: Date = .now) {
+        taken.insert("\(Self.dayKey(day))|\(prescriptionID)|\(medicineIndex)|\(time)")
+        persist()
+    }
+
     /// The earliest time today that still has untaken doses, with those doses.
     func nextDoses(now: Date = .now) -> (time: String, doses: [Dose])? {
         let clock = Self.clock(now)

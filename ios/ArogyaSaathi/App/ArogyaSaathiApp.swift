@@ -3,11 +3,17 @@ import UserNotifications
 
 @main
 struct ArogyaSaathiApp: App {
-    @State private var app = AppModel()
+    @State private var app: AppModel
     @StateObject private var speaker = Speaker()
     private let notificationPresenter = NotificationPresenter()
 
     init() {
+        let model = AppModel()
+        _app = State(initialValue: model)
+        notificationPresenter.onTaken = { index, time, rx in
+            model.store.markTaken(medicineIndex: index, time: time, prescriptionID: rx)
+        }
+        notificationPresenter.onOpen = { model.selectedTab = .today }
         UNUserNotificationCenter.current().delegate = notificationPresenter
         Task { await ReminderService.removeFinished() }
         Self.selfCheck()

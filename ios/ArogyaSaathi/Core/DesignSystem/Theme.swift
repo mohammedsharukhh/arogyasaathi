@@ -15,6 +15,15 @@ enum Theme {
     static let medicinePalette: [Color] = [.blue, .purple, .pink, .indigo, .teal, .orange, .brown]
     static func medicineColor(_ index: Int) -> Color { medicinePalette[index % medicinePalette.count] }
 
+    /// Spoken colour name, so the patient hears "your blue medicine".
+    static func medicineColorName(_ index: Int, _ lang: Language) -> String {
+        let names: [(String, String, String)] = [("blue", "ನೀಲಿ", "नीली"), ("purple", "ನೇರಳೆ", "बैंगनी"), ("pink", "ಗುಲಾಬಿ", "गुलाबी"),
+                                                 ("dark blue", "ಕಡು ನೀಲಿ", "गहरी नीली"), ("teal", "ಹಸಿರು-ನೀಲಿ", "हरी-नीली"),
+                                                 ("orange", "ಕಿತ್ತಳೆ", "नारंगी"), ("brown", "ಕಂದು", "भूरी")]
+        let n = names[index % names.count]
+        return lang.t(n.0, n.1, n.2)
+    }
+
     static let corner: CGFloat = 24
 }
 

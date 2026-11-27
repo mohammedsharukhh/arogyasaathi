@@ -5,6 +5,7 @@ struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @EnvironmentObject private var speaker: Speaker
     @State private var step = 0
+    @State private var picked = false   // nothing pre-selected: a non-reader must choose, not just tap Continue
 
     var body: some View {
         ZStack {
@@ -33,8 +34,9 @@ struct OnboardingView: View {
 
             VStack(spacing: 14) {
                 ForEach(Language.allCases) { lang in
-                    LanguageCard(language: lang, selected: lang == app.language) {
+                    LanguageCard(language: lang, selected: picked && lang == app.language) {
                         app.language = lang
+                        picked = true
                         Task { await speaker.toggle(welcome(lang), id: "welcome", lang: lang, api: app.api) }
                     }
                 }
@@ -50,9 +52,16 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .tint(Theme.brand)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .disabled(!picked)
         }
         .padding(24)
         .sensoryFeedback(.selection, trigger: app.language)
+        .task {
+            // Spoken in all three, so someone who can't read knows what to do.
+            try? await Task.sleep(for: .seconds(0.6))
+            await speaker.toggle("ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. अपनी भाषा चुनें. Please choose your language.",
+                                 id: "choose", lang: .kannada, api: app.api)
+        }
     }
 
     private func welcome(_ lang: Language) -> String {
@@ -69,8 +78,16 @@ struct OnboardingView: View {
             Button { step = 0 } label: { Label(lang.t("Back", "ಹಿಂದೆ", "पीछे"), systemImage: "chevron.left").font(.headline) }
                 .padding(.top, 8)
 
-            Text(lang.t("How ArogyaSaathi helps", "ಆರೋಗ್ಯಸಾಥಿ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ", "आरोग्यसाथी कैसे मदद करता है"))
-                .font(.largeTitle.bold())
+            HStack(alignment: .top) {
+                Text(lang.t("How ArogyaSaathi helps", "ಆರೋಗ್ಯಸಾಥಿ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ", "आरोग्यसाथी कैसे मदद करता है"))
+                    .font(.largeTitle.bold())
+                Spacer()
+                SpeakButton(text: lang.t(
+                    "Take a photo of your prescription. I will read every medicine to you, remind you at every dose, and help you when something is serious.",
+                    "ನಿಮ್ಮ ಚೀಟಿಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಪ್ರತಿ ಔಷಧಿಯನ್ನು ನಾನು ಓದಿ ಹೇಳುತ್ತೇನೆ, ಪ್ರತಿ ಡೋಸ್‌ಗೆ ನೆನಪಿಸುತ್ತೇನೆ, ಅಪಾಯವಿದ್ದಾಗ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
+                    "अपनी पर्ची की फोटो लें। मैं हर दवा पढ़कर सुनाऊँगा, हर खुराक पर याद दिलाऊँगा, और खतरे में मदद करूँगा।"),
+                            id: "how", diameter: 52)
+            }
 
             VStack(spacing: 14) {
                 FeatureRow(symbol: "doc.text.viewfinder", tint: Theme.brand,

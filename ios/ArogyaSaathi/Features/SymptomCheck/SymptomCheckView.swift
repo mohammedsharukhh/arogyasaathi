@@ -169,6 +169,16 @@ struct SymptomCheckView: View {
             .buttonStyle(PressableStyle())
         }
 
+        if r.risk != "low", let ashaURL = app.ashaCallURL {
+            Button { openURL(ashaURL) } label: {
+                BigButtonLabel(title: lang.t("Call \(app.ashaName.isEmpty ? "your ASHA" : app.ashaName)",
+                                             "\(app.ashaName.isEmpty ? "ಆಶಾ ಕಾರ್ಯಕರ್ತೆ" : app.ashaName) ಗೆ ಕರೆ ಮಾಡಿ",
+                                             "\(app.ashaName.isEmpty ? "आशा दीदी" : app.ashaName) को कॉल करें"),
+                               hint: "Call your ASHA worker", symbol: "person.wave.2.fill", kind: .filled(.green))
+            }
+            .buttonStyle(PressableStyle())
+        }
+
         if r.alertSent {
             HStack(spacing: 14) {
                 Image(systemName: "checkmark.message.fill").font(.title).foregroundStyle(.green)

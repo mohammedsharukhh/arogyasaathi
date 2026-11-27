@@ -10,8 +10,12 @@ import wave
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI, UploadFile, Form, HTTPException
-from fastapi.responses import Response
+import hmac
+import re
+from pathlib import Path
+
+from fastapi import FastAPI, UploadFile, Form, HTTPException, Header
+from fastapi.responses import Response, HTMLResponse
 from google import genai
 from google.genai import types, errors
 from pydantic import BaseModel
@@ -182,15 +186,19 @@ def risk_level(route: str | None, confidence: float, danger: float, keyword_hit:
 _firestore = None
 
 
+def alerts_db():
+    global _firestore
+    if _firestore is None:
+        from google.cloud import firestore
+        _firestore = firestore.Client()
+    return _firestore
+
+
 def send_asha_alert(household: str, symptoms: str, risk: str) -> bool:
     """Best effort: the patient's advice must not fail because the alert store is down."""
-    global _firestore
     try:
-        if _firestore is None:
-            from google.cloud import firestore
-            _firestore = firestore.Client()
-        _firestore.collection("alerts").add({"household": household, "symptoms": symptoms[:500],
-                                             "risk": risk, "time": datetime.now(timezone.utc)})
+        alerts_db().collection("alerts").add({"household": household, "symptoms": symptoms[:500], "risk": risk,
+                                              "status": "new", "time": datetime.now(timezone.utc)})
         return True
     except Exception as e:  # no credentials locally, network, permissions
         print(f"ASHA alert not saved: {e}")
@@ -224,13 +232,20 @@ async def check_symptoms(symptoms: str = Form(..., max_length=1000), lang: str =
 AUDIO_TYPES = {"audio/m4a", "audio/mp4", "audio/aac", "audio/wav", "audio/x-wav", "audio/mpeg", "audio/webm", "audio/ogg"}
 
 
+def parse_medicines(raw: str) -> list[dict]:
+    """The app sends the patient's medicines back as JSON; validate before it reaches a prompt."""
+    try:
+        meds = json.loads(raw)
+        assert isinstance(meds, list) and 0 < len(meds) <= 12
+        assert all(isinstance(m, dict) and isinstance(m.get("name"), str) and len(m["name"]) <= 200 for m in meds)
+        return meds
+    except Exception:
+        raise HTTPException(status_code=400, detail="medicines must be a JSON list of {name, ...} (1 to 12)")
+
+
 @app.post("/teach-back")
 async def teach_back(audio: UploadFile, medicines: str = Form(..., max_length=20000), lang: str = Form("Kannada")):
-    try:
-        meds = json.loads(medicines)
-        assert isinstance(meds, list) and 0 < len(meds) <= 12 and all(isinstance(m.get("name"), str) for m in meds)
-    except Exception:
-        raise HTTPException(status_code=400, detail="medicines must be a JSON list of {name, times, with_food}")
+    meds = parse_medicines(medicines)
     data = await audio.read()
     if not data or len(data) > 10_000_000:
         raise HTTPException(status_code=400, detail="audio must be 1 byte to 10 MB")
@@ -345,3 +360,72 @@ def _try_search(query: str, lat: float, lng: float, key: str) -> list[dict]:
     except Exception as e:  # one failing query should not hide the others
         print(f"Places search '{query}' failed: {e}")
         return []
+
+
+# --- ASHA dashboard: a live list of alerts for the health worker, behind an access code ---
+
+ASHA_CODE = os.environ.get("ASHA_CODE", "")
+ASHA_PAGE = (Path(__file__).parent / "asha.html").read_text(encoding="utf-8")
+
+
+def check_asha_code(code: str | None) -> None:
+    if not ASHA_CODE or not code or not hmac.compare_digest(code.encode(), ASHA_CODE.encode()):
+        raise HTTPException(status_code=401, detail="Wrong access code")
+
+
+@app.get("/asha", response_class=HTMLResponse)
+def asha_page():
+    return ASHA_PAGE
+
+
+@app.get("/alerts")
+def list_alerts(x_asha_code: str | None = Header(None)):
+    check_asha_code(x_asha_code)
+    from google.cloud import firestore
+    docs = alerts_db().collection("alerts").order_by("time", direction=firestore.Query.DESCENDING).limit(50).stream()
+    alerts = []
+    for d in docs:
+        a = d.to_dict()
+        alerts.append({"id": d.id, "household": a.get("household", ""), "symptoms": a.get("symptoms", ""),
+                       "risk": a.get("risk", ""), "status": a.get("status", "new"),
+                       "time": a["time"].isoformat() if a.get("time") else None})
+    return {"alerts": alerts}
+
+
+@app.post("/alerts/{alert_id}/visited")
+def mark_visited(alert_id: str, x_asha_code: str | None = Header(None)):
+    check_asha_code(x_asha_code)
+    if not re.fullmatch(r"[A-Za-z0-9]{1,64}", alert_id):
+        raise HTTPException(status_code=400, detail="bad alert id")
+    alerts_db().collection("alerts").document(alert_id).update({"status": "visited", "visited_at": datetime.now(timezone.utc)})
+    return {"ok": True}
+
+
+# --- "Which medicine is this?": match a photo of a strip/box to the patient's prescription ---
+
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/heic", "image/webp"}
+MIN_MATCH_CONFIDENCE = 0.75   # below this the app says "not sure, ask your pharmacist"
+
+
+@app.post("/identify-medicine")
+async def identify_medicine(image: UploadFile, medicines: str = Form(..., max_length=20000)):
+    meds = parse_medicines(medicines)
+    data = await image.read()
+    mime = (image.content_type or "image/jpeg").lower()
+    if not data or len(data) > 10_000_000 or mime not in IMAGE_TYPES:
+        raise HTTPException(status_code=400, detail="send a JPEG/PNG photo up to 10 MB")
+    criteria = {f"m{i}": " ".join(filter(None, [m["name"], m.get("dose", "")])) for i, m in enumerate(meds)}
+    criteria["other"] = "None of these medicines, or no medicine name can be read in the photo."
+    started = time.time()
+    try:
+        d = decisions_client.decisions.create(model="gemini-decision-1", input=[
+            {"type": "image", "data": base64.b64encode(data).decode(), "mime_type": mime},
+            {"type": "text", "text": "A patient's photo of a medicine strip, bottle or box."}],
+            questions={"which": {"type": "choice", "criteria": criteria, "instructions":
+                "Which of the patient's prescribed medicines is in this photo? Match the medicine name printed on "
+                "the pack (a brand name counts if its generic medicine matches). If unsure, choose other."}})
+    except errors.APIError as e:
+        raise HTTPException(status_code=502, detail=f"Gemini error: {e.message}")
+    a = d.answers["which"]
+    index = int(a.choice[1:]) if a.choice.startswith("m") and a.confidence >= MIN_MATCH_CONFIDENCE else -1
+    return {"index": index, "confidence": round(a.confidence, 3), "latency_ms": int((time.time() - started) * 1000)}

@@ -10,6 +10,13 @@ struct SymptomCheck: Codable, Equatable {
     let latencyMs: Int
 }
 
+/// Answer of /identify-medicine: which prescribed medicine is in the photo (-1 = not on the prescription / unsure).
+struct MedicineMatch: Codable, Equatable {
+    let index: Int
+    let confidence: Double
+    let latencyMs: Int
+}
+
 /// Answer of /teach-back: did the patient say each medicine's timing right (Gemini Decision 1).
 struct TeachBackResult: Codable, Equatable {
     struct Item: Codable, Equatable { let index: Int; let understood: Bool; let probability: Double }

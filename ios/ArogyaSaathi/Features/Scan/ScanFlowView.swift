@@ -32,7 +32,23 @@ struct ScanFlowView: View {
                 ToolbarItem(placement: .primaryAction) { LanguageMenu() }
             }
         }
-        .task { vm.start(language: app.language, api: app.api, store: app.store) }
+        .task {
+            vm.start(language: app.language, api: app.api, store: app.store)
+            let lang = app.language
+            await speaker.toggle(lang.t("I am reading your prescription. Please wait a moment.",
+                                        "ನಿಮ್ಮ ಚೀಟಿಯನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ಸ್ವಲ್ಪ ಕಾಯಿರಿ.",
+                                        "मैं आपकी पर्ची पढ़ रहा हूँ। थोड़ा रुकिए।"), id: "wait", lang: lang, api: app.api)
+        }
+        .onChange(of: vm.successCount) { _, _ in
+            guard case .result(let rx, _) = vm.phase else { return }
+            let lang = app.language, n = rx.medicines.count
+            let text = n == 0
+                ? lang.t("I could not find any medicines. Please take the photo again.", "ಯಾವುದೇ ಔಷಧಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ.", "कोई दवा नहीं मिली। फिर से फोटो लें।")
+                : lang.t("You have \(n) medicines. Press the play button on each one to hear it.",
+                         "ನಿಮಗೆ \(n) ಔಷಧಿಗಳಿವೆ. ಪ್ರತಿಯೊಂದನ್ನು ಕೇಳಲು ಅದರ ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ.",
+                         "आपकी \(n) दवाइयाँ हैं। हर दवा सुनने के लिए उसका प्ले बटन दबाएँ।")
+            Task { await speaker.toggle(text, id: "summary", lang: lang, api: app.api) }
+        }
         .onChange(of: app.language) { _, lang in
             speaker.stop()
             vm.start(language: lang, api: app.api, store: app.store)   // explain the same photo in the new language

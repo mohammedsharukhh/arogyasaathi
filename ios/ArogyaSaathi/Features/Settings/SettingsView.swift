@@ -39,6 +39,37 @@ struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    TextField(lang.t("Her name", "ಅವರ ಹೆಸರು", "उनका नाम"), text: $app.ashaName)
+                        .textContentType(.name)
+                    TextField(lang.t("Phone number", "ಫೋನ್ ಸಂಖ್ಯೆ", "फ़ोन नंबर"), text: $app.ashaPhone)
+                        .keyboardType(.phonePad).textContentType(.telephoneNumber)
+                } header: {
+                    Text(lang.t("My ASHA worker", "ನನ್ನ ಆಶಾ ಕಾರ್ಯಕರ್ತೆ", "मेरी आशा दीदी"))
+                } footer: {
+                    Text(lang.t("Adds a Call button on Home and in the health check.", "ಮುಖಪುಟ ಮತ್ತು ಆರೋಗ್ಯ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಕರೆ ಬಟನ್ ಬರುತ್ತದೆ.",
+                                "होम और तबीयत जाँच में कॉल बटन आएगा।"))
+                }
+
+                Section {
+                    TextField(lang.t("Name (e.g. son, daughter)", "ಹೆಸರು (ಮಗ, ಮಗಳು)", "नाम (बेटा, बेटी)"), text: $app.familyName)
+                    TextField(lang.t("WhatsApp number", "ವಾಟ್ಸಾಪ್ ಸಂಖ್ಯೆ", "व्हाट्सऐप नंबर"), text: $app.familyPhone)
+                        .keyboardType(.phonePad).textContentType(.telephoneNumber)
+                } header: {
+                    Text(lang.t("Family member", "ಮನೆಯವರು", "परिवार का सदस्य"))
+                } footer: {
+                    Text(lang.t("Send them today's doses from the Today tab. Saved only on this phone.",
+                                "ಇಂದು ವಿಭಾಗದಿಂದ ಇಂದಿನ ಡೋಸ್ ಕಳುಹಿಸಿ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತದೆ.",
+                                "आज वाले हिस्से से आज की खुराक भेजें। सिर्फ़ इसी फ़ोन में सेव।"))
+                }
+
+                Section(lang.t("Display", "ಪ್ರದರ್ಶನ", "डिस्प्ले")) {
+                    Toggle(isOn: $app.largeText) {
+                        Label(lang.t("Bigger text", "ದೊಡ್ಡ ಅಕ್ಷರ", "बड़े अक्षर"), systemImage: "textformat.size.larger")
+                    }
+                    .tint(Theme.brand)
+                }
+
                 Section(lang.t("Reminders", "ಜ್ಞಾಪನೆಗಳು", "रिमाइंडर")) {
                     LabeledContent(lang.t("Active daily reminders", "ಸಕ್ರಿಯ ದೈನಂದಿನ ಜ್ಞಾಪನೆಗಳು", "चालू रोज़ के रिमाइंडर"), value: "\(reminderCount)")
                     if reminderCount > 0 {

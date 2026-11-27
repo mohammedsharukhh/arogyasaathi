@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASHA Alerts · ArogyaSaathi</title>
+<style>
+  :root {
+    --brand: #087f70; --brand-deep: #034a4c; --bg: #f2f4f3; --card: #ffffff; --text: #14201f; --muted: #5d6b69;
+    --high: #c8202a; --medium: #a85600; --low: #157a40; --line: #e3e8e6;   /* all ≥ 4.5:1 with white text */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1514; --card: #172120; --text: #eef3f2; --muted: #9db0ad; --line: #24302e; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }   /* .live and form set display, which would override hidden */
+  body { margin: 0; font-family: ui-rounded, -apple-system, "Segoe UI", Roboto, "Noto Sans Kannada", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(135deg, #066a5e, var(--brand-deep)); color: #fff; padding: 22px 16px 26px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .sub { margin-top: 4px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; margin-top: 10px;
+          background: rgba(0,0,0,.25); padding: 4px 10px; border-radius: 999px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #7dffb0; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .live.stale .dot { animation: none; background: #ffb86b; }   /* only pulse while updates are actually arriving */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: -16px auto 16px; }
+  .stat { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .stat b { display: block; font-size: 1.7rem; }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  .alert { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px; border: 2px solid transparent;
+           box-shadow: 0 6px 18px rgba(0,0,0,.05); display: grid; gap: 8px; transition: opacity .3s; }
+  .alert.fresh { border-color: var(--high); animation: flash 1.2s ease 2; }
+  @keyframes flash { 50% { transform: scale(1.015); } }
+  .alert.visited { opacity: .55; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip { font-weight: 700; font-size: .8rem; padding: 4px 10px; border-radius: 999px; color: #fff; }
+  .chip.high { background: var(--high); } .chip.medium { background: var(--medium); } .chip.low { background: var(--low); }
+  .house { font-weight: 700; font-size: 1.05rem; }
+  .time { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .symptoms { font-size: 1.05rem; line-height: 1.45; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer; }
+  .visit { background: var(--brand); color: #fff; justify-self: start; }
+  .done { color: var(--low); font-weight: 700; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  form { background: var(--card); border-radius: 20px; padding: 20px; margin-top: 24px; display: grid; gap: 12px; }
+  input { font: inherit; font-size: 1.3rem; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+          background: var(--bg); color: var(--text); letter-spacing: .3em; }
+  .error { color: var(--high); font-weight: 600; min-height: 1.2em; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 24px 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>ASHA Alerts</h1>
+    <div class="sub">ಆಶಾ ಎಚ್ಚರಿಕೆಗಳು · आशा अलर्ट · ArogyaSaathi</div>
+    <div class="live" id="live" hidden><span class="dot"></span><span id="liveText">Live</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="login" hidden>
+    <label for="code"><b>Access code</b></label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+    <div class="error" id="loginError"></div>
+    <button class="visit" type="submit">Open alerts</button>
+  </form>
+
+  <section id="board" hidden>
+    <div class="stats">
+      <div class="stat"><b id="nHigh">0</b><span>Danger · new</span></div>
+      <div class="stat"><b id="nMedium">0</b><span>Check today · new</span></div>
+      <div class="stat"><b id="nVisited">0</b><span>Visited</span></div>
+    </div>
+    <div id="list"></div>
+  </section>
+  <footer>Alerts come from patients' red-flag checks (Gemini Decision 1). Guidance only, never a diagnosis.</footer>
+</main>
+
+<script>
+const CODE_KEY = "asha-code";
+let code = sessionStorage.getItem(CODE_KEY) || "";
+let seen = null;           // alert ids already shown, to highlight new ones
+let timer = null;
+
+const $ = (id) => document.getElementById(id);
+const RISK_LABEL = { high: "DANGER", medium: "CHECK TODAY", low: "LOW" };
+
+function timeAgo(iso) {
+  if (!iso) return "";
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  return new Date(iso).toLocaleDateString();
+}
+
+// Every value is set with textContent: symptoms are typed by patients and must never run as HTML.
+function card(a, fresh) {
+  const el = document.createElement("article");
+  el.className = "alert" + (a.status === "visited" ? " visited" : "") + (fresh ? " fresh" : "");
+  const top = document.createElement("div"); top.className = "row";
+  const chip = document.createElement("span"); chip.className = "chip " + (RISK_LABEL[a.risk] ? a.risk : "low");
+  chip.textContent = RISK_LABEL[a.risk] || a.risk;
+  const house = document.createElement("span"); house.className = "house"; house.textContent = a.household;
+  const time = document.createElement("span"); time.className = "time"; time.textContent = timeAgo(a.time);
+  top.append(chip, house, time);
+  const sym = document.createElement("div"); sym.className = "symptoms"; sym.textContent = a.symptoms;
+  el.append(top, sym);
+  if (a.status === "visited") {
+    const done = document.createElement("div"); done.className = "done"; done.textContent = "✓ Visited";
+    el.append(done);
+  } else {
+    const btn = document.createElement("button"); btn.className = "visit"; btn.textContent = "Mark visited";
+    btn.onclick = () => markVisited(a.id, btn);
+    el.append(btn);
+  }
+  return el;
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { "X-Asha-Code": code } });
+  if (res.status === 401) { logout("Wrong access code"); throw new Error("unauthorised"); }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function refresh() {
+  try {
+    const { alerts } = await api("/alerts");
+    const ids = new Set(alerts.map(a => a.id));
+    const newOnes = seen ? alerts.filter(a => !seen.has(a.id)) : [];
+    $("list").replaceChildren(...(alerts.length ? alerts.map(a => card(a, newOnes.includes(a))) :
+      [Object.assign(document.createElement("div"), { className: "empty", textContent: "No alerts yet." })]));
+    $("nHigh").textContent = alerts.filter(a => a.risk === "high" && a.status !== "visited").length;
+    $("nMedium").textContent = alerts.filter(a => a.risk === "medium" && a.status !== "visited").length;
+    $("nVisited").textContent = alerts.filter(a => a.status === "visited").length;
+    document.title = (newOnes.length ? `(${newOnes.length}) New alert · ` : "") + "ASHA Alerts · ArogyaSaathi";
+    seen = ids;
+    $("live").classList.remove("stale");
+    $("liveText").textContent = "Live · updated " + new Date().toLocaleTimeString();
+  } catch (e) {
+    $("live").classList.add("stale");
+    $("liveText").textContent = "Reconnecting…";
+  }
+}
+
+async function markVisited(id, btn) {
+  btn.disabled = true; btn.textContent = "Saving…";
+  try { await api(`/alerts/${encodeURIComponent(id)}/visited`, { method: "POST" }); await refresh(); }
+  catch { btn.disabled = false; btn.textContent = "Mark visited"; }
+}
+
+function start() {
+  $("login").hidden = true; $("board").hidden = false; $("live").hidden = false;
+  refresh(); clearInterval(timer); timer = setInterval(refresh, 3000);
+}
+
+function logout(message) {
+  clearInterval(timer); sessionStorage.removeItem(CODE_KEY); code = ""; seen = null;
+  $("board").hidden = true; $("live").hidden = true; $("login").hidden = false;
+  $("loginError").textContent = message || "";
+}
+
+$("login").addEventListener("submit", (e) => {
+  e.preventDefault();
+  code = $("code").value.trim();
+  sessionStorage.setItem(CODE_KEY, code);
+  start();
+});
+
+if (code) start(); else logout();
+</script>
+</body>
+</html>

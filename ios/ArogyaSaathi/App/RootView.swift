@@ -15,6 +15,9 @@ struct RootView: View {
                 MainTabView().transition(.opacity)
             }
         }
+        .dynamicTypeSize(app.largeText ? DynamicTypeSize.xxLarge...DynamicTypeSize.accessibility3
+                                       : DynamicTypeSize.xSmall...DynamicTypeSize.accessibility5)
+        .task(id: app.language) { ReminderService.registerActions(app.language) }
         .task {
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "skipSplash") { showSplash = false; return }

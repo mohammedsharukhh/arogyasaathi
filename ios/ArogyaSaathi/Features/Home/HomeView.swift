@@ -16,6 +16,7 @@ struct HomeView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var scan: ScanRequest?
     @State private var route: Route?
+    @State private var showIdentify = false
 
     private enum Route: Hashable { case symptoms, centres, saved(SavedPrescription) }
 
@@ -54,9 +55,10 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showCamera, onDismiss: {
             if let img = cameraImage { scan = ScanRequest(image: img); cameraImage = nil }
         }) {
-            CameraPicker { cameraImage = $0 }.ignoresSafeArea()
+            PrescriptionCamera { cameraImage = $0 }
         }
         .fullScreenCover(item: $scan) { ScanFlowView(image: $0.image) }
+        .sheet(isPresented: $showIdentify) { IdentifyMedicineView() }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
@@ -80,6 +82,13 @@ struct HomeView: View {
 
     // MARK: Sections
 
+    private func guide(_ lang: Language) -> String {
+        vm.greeting(lang) + ". " + lang.t(
+            "To understand your medicines, press the camera button and take a photo of your prescription. Your doses for today are in Today. If you feel unwell, press Feeling unwell.",
+            "ನಿಮ್ಮ ಔಷಧಿಗಳನ್ನು ತಿಳಿಯಲು ಕ್ಯಾಮೆರಾ ಬಟನ್ ಒತ್ತಿ ಚೀಟಿಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಇಂದಿನ ಡೋಸ್‌ಗಳು ಇಂದು ವಿಭಾಗದಲ್ಲಿವೆ. ಆರೋಗ್ಯ ಸರಿಯಿಲ್ಲದಿದ್ದರೆ ಆರೋಗ್ಯ ತೊಂದರೆ ಬಟನ್ ಒತ್ತಿ.",
+            "अपनी दवाइयाँ समझने के लिए कैमरा बटन दबाकर पर्ची की फोटो लें। आज की खुराक आज वाले हिस्से में है। तबीयत ठीक न हो तो तबीयत ठीक नहीं बटन दबाएँ।")
+    }
+
     private func header(_ lang: Language) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
@@ -88,7 +97,11 @@ struct HomeView: View {
                 Text(vm.greeting(lang)).font(.largeTitle.bold())
             }
             Spacer()
-            LanguageMenu()
+            VStack(alignment: .trailing, spacing: 8) {
+                LanguageMenu()
+                SpeakButton(text: guide(lang), id: "home-guide", diameter: 44)
+                    .accessibilityLabel("Explain this screen")
+            }
         }
         .padding(.top, 12)
     }
@@ -201,8 +214,18 @@ struct HomeView: View {
                 Button { openURL(URL(string: "tel://108")!) } label: {
                     ActionTile(title: lang.t("Call 108", "108 ಕರೆ", "108 कॉल"), symbol: "phone.fill", tint: Theme.danger, filled: true)
                 }
+                Button { showIdentify = true } label: {
+                    ActionTile(title: lang.t("Which medicine is this?", "ಇದು ಯಾವ ಔಷಧಿ?", "यह कौन सी दवा है?"), symbol: "pills.circle.fill", tint: Theme.brand)
+                }
                 Button { route = .centres } label: {
                     ActionTile(title: lang.t("Health centre", "ಆರೋಗ್ಯ ಕೇಂದ್ರ", "स्वास्थ्य केंद्र"), symbol: "map.fill", tint: .blue)
+                }
+                Button {
+                    if let url = app.ashaCallURL { openURL(url) } else { app.selectedTab = .settings }
+                } label: {
+                    ActionTile(title: app.ashaName.isEmpty ? lang.t("My ASHA worker", "ನನ್ನ ಆಶಾ ಕಾರ್ಯಕರ್ತೆ", "मेरी आशा दीदी")
+                                                           : lang.t("Call \(app.ashaName)", "\(app.ashaName) ಗೆ ಕರೆ", "\(app.ashaName) को कॉल"),
+                               symbol: "person.crop.circle.badge.checkmark", tint: .green)
                 }
                 Button { app.selectedTab = .today } label: {
                     ActionTile(title: lang.t("Today's medicines", "ಇಂದಿನ ಔಷಧಿ", "आज की दवाइयाँ"), symbol: "checklist", tint: .purple)

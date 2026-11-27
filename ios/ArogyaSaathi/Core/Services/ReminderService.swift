@@ -6,7 +6,17 @@ enum ReminderService {
     enum Failure: Error { case denied }
 
     /// Replaces any earlier reminders with this prescription's. Returns how many were scheduled.
-    static func schedule(_ medicines: [Medicine], lang: Language, api: API) async throws -> Int {
+    static let category = "DOSE"
+
+    /// "Taken ✓" and "In 10 min" buttons on every dose reminder, in the patient's language.
+    static func registerActions(_ lang: Language) {
+        let taken = UNNotificationAction(identifier: "TAKEN", title: lang.t("Taken ✓", "ತೆಗೆದುಕೊಂಡೆ ✓", "ले ली ✓"))
+        let snooze = UNNotificationAction(identifier: "SNOOZE", title: lang.t("In 10 min", "10 ನಿಮಿಷದಲ್ಲಿ", "10 मिनट में"))
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: category, actions: [taken, snooze], intentIdentifiers: [])])
+    }
+
+    static func schedule(_ medicines: [Medicine], prescriptionID: UUID?, lang: Language, api: API) async throws -> Int {
         let center = UNUserNotificationCenter.current()
         guard try await center.requestAuthorization(options: [.alert, .sound, .badge]) else { throw Failure.denied }
         center.removeAllPendingNotificationRequests()   // one prescription at a time
@@ -23,7 +33,11 @@ enum ReminderService {
                 content.title = lang.t("Medicine time", "ಔಷಧಿ ಸಮಯ", "दवा का समय") + " · " + med.name
                 content.body = "\(med.dose) · \(med.food(lang).text)"
                 content.sound = voices[i].map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
-                if let end { content.userInfo = ["end": end.timeIntervalSince1970] }
+                content.categoryIdentifier = category
+                var info: [String: Any] = ["index": i, "time": time]
+                if let prescriptionID { info["rx"] = prescriptionID.uuidString }
+                if let end { info["end"] = end.timeIntervalSince1970 }
+                content.userInfo = info
 
                 let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: parts[0], minute: parts[1]),
                                                             repeats: true)
@@ -87,10 +101,31 @@ enum ReminderService {
     }
 }
 
-/// Shows reminders as banners with sound even while the app is open (the demo keeps it open).
+/// Shows reminders even while the app is open, and handles their buttons:
+/// "Taken ✓" ticks the dose, "In 10 min" reminds again, tapping the reminder opens Today.
 final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    var onTaken: (@MainActor (_ medicineIndex: Int, _ time: String, _ prescriptionID: String) -> Void)?
+    var onOpen: (@MainActor () -> Void)?
+
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .sound, .list]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let content = response.notification.request.content
+        switch response.actionIdentifier {
+        case "TAKEN":
+            if let i = content.userInfo["index"] as? Int, let time = content.userInfo["time"] as? String,
+               let rx = content.userInfo["rx"] as? String {
+                await onTaken?(i, time, rx)
+            }
+        case "SNOOZE":
+            let again = UNNotificationRequest(identifier: "snooze-\(UUID().uuidString)", content: content,
+                                              trigger: UNTimeIntervalNotificationTrigger(timeInterval: 600, repeats: false))
+            try? await center.add(again)
+        default:
+            await onOpen?()
+        }
     }
 }

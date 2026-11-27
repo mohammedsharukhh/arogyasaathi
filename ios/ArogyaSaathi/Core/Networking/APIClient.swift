@@ -37,6 +37,14 @@ struct API: Sendable {
                                                    file: ("audio", "answer.m4a", audio, mime))))
     }
 
+    /// Which of the patient's medicines is in this photo of a strip, bottle or box (Gemini Decision 1).
+    func identifyMedicine(jpeg: Data, medicines: [Medicine]) async throws -> MedicineMatch {
+        let meds = medicines.map { ["name": $0.name, "dose": $0.dose] }
+        let json = String(data: try JSONSerialization.data(withJSONObject: meds), encoding: .utf8) ?? "[]"
+        return try decode(try await send(multipart("identify-medicine", fields: ["medicines": json],
+                                                   file: ("image", "medicine.jpg", jpeg, "image/jpeg"))))
+    }
+
     /// Nearest health centres from Google Places. Location is rounded to ~100 m and sent in the body.
     func nearbyCentres(lat: Double, lng: Double) async throws -> [HealthCentre] {
         struct Response: Decodable { let centres: [HealthCentre] }

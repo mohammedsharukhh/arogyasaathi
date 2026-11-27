@@ -12,7 +12,7 @@ struct ReminderCard: View {
         if medicines.contains(where: { !$0.times.isEmpty }) {
             switch vm.state {
             case .idle, .failed:
-                Button { Task { await vm.schedule(medicines, lang: lang, api: app.api) } } label: {
+                Button { Task { await vm.schedule(medicines, prescriptionID: app.store.current?.id, lang: lang, api: app.api) } } label: {
                     BigButtonLabel(title: lang.t("Remind me at every dose", "ಪ್ರತಿ ಡೋಸ್‌ಗೆ ನೆನಪಿಸಿ", "हर खुराक पर याद दिलाएँ"),
                                    hint: vm.state == .failed ? "Couldn't set reminders. Tap to try again" : "Spoken reminders for every dose",
                                    symbol: "bell.badge.fill", kind: .filled(.indigo))
