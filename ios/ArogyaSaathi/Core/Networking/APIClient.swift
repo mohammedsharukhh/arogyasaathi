@@ -2,7 +2,7 @@ import Foundation
 
 enum Config {
     /// Cloud Run backend (keeps the Gemini key off the phone). Laptop fallback: http://<Mac IP>:8000
-    static let baseURL = URL(string: "https://arogyasaathi-api-187601033121.asia-south1.run.app")!
+    static let baseURL = URL(string: "https://arogyasaathi-api-111263466424.asia-south1.run.app")!
     // shortcut: one demo household for the hackathon; replace with the patient's household id once there are accounts.
     static let household = "demo-lakshmamma"
 }

@@ -2,6 +2,7 @@
 .git
 #!include:.gitignore
 ios/
+android/
 check_access.py
 README.md
 test_risk.py
