@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_deep">#034A4C</color>
+    <color name="ic_launcher_background">#087F70</color>
+
+    <style name="Theme.ArogyaSaathi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_deep</item>
+    </style>
+
+    <!-- System splash (Android 12+): brand colour, no white flash, then our animated splash. -->
+    <style name="Theme.ArogyaSaathi.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_deep</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ArogyaSaathi</item>
+    </style>
+</resources>
