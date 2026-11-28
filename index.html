@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArogyaSaathi · Prescription &amp; Health Helper</title>
+<style>
+  :root {
+    --brand: #087f70;
+    --brand-deep: #034a4c;
+    --brand-soft: rgba(8, 127, 112, 0.11);
+    --saffron: #fa9421;
+    --bg: #f2f4f3;
+    --card: #ffffff;
+    --subtle: #e8eeec;
+    --text: #14201f;
+    --muted: #556462;
+    --line: #dbe3e0;
+    --high: #c8202a;
+    --high-soft: rgba(200, 32, 42, 0.11);
+    --medium: #a85600;
+    --medium-soft: rgba(168, 86, 0, 0.12);
+    --low: #157a40;
+    --low-soft: rgba(21, 122, 64, 0.11);
+    --blue: #1e63c8;
+    --purple: #7e3faf;
+    --indigo: #4b4fc4;
+    --white: #ffffff;
+    --shadow: 0 8px 24px rgba(3, 74, 76, 0.07);
+    --font: ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand: #3ab5a7;
+      --brand-deep: #063d3f;
+      --brand-soft: rgba(58, 181, 167, 0.16);
+      --bg: #0e1514;
+      --card: #172120;
+      --subtle: #202d2b;
+      --text: #eef3f2;
+      --muted: #9eb1ae;
+      --line: #283735;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: clip; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+  }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--saffron);
+    outline-offset: 2px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #087f70, var(--brand-deep));
+    color: var(--white);
+    padding: 20px 0 36px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    text-decoration: none;
+  }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--white); color: #087f70;
+    display: grid; place-items: center;
+  }
+  .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .nav-link {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background-color 0.15s ease;
+  }
+  .nav-link:hover { background: rgba(255, 255, 255, 0.26); }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    max-width: 60ch;
+    opacity: 0.92;
+    font-size: 1.05rem;
+  }
+  .lang-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lang-btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .lang-btn[aria-pressed="true"] {
+    background: var(--white);
+    color: var(--brand-deep);
+    border-color: var(--white);
+  }
+
+  /* Main layout */
+  main { padding: 0 0 56px; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: -20px 0 20px;
+  }
+  .tab-btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .tab-btn[aria-selected="true"] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--white);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: grid;
+    gap: 18px;
+  }
+  .panel h2 { margin: 0; font-size: 1.35rem; }
+  .muted { color: var(--muted); margin: 0; }
+
+  /* Upload dropzone */
+  .dropzone {
+    border: 2px dashed var(--brand);
+    background: var(--brand-soft);
+    border-radius: 20px;
+    padding: 26px 20px;
+    text-align: center;
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .dropzone:hover { background: rgba(8, 127, 112, 0.17); }
+  .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .preview-wrap {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: var(--subtle);
+    border-radius: 16px;
+  }
+  .preview-wrap img {
+    width: 92px; height: 92px; object-fit: cover;
+    border-radius: 12px; border: 1px solid var(--line);
+  }
+
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 13px 20px;
+    border-radius: 14px;
+    border: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); color: var(--white); }
+  .btn-danger { background: var(--high); color: var(--white); }
+  .btn-outline { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+  .btn-listen {
+    background: var(--brand);
+    color: var(--white);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .btn-listen.playing { background: var(--low); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--subtle);
+    font-weight: 600;
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 3px solid var(--line);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+    * { transition: none !important; }
+  }
+
+  /* Unclear items box */
+  .unclear {
+    background: var(--medium-soft);
+    border: 1.5px solid var(--medium);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .unclear-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-weight: 700;
+    color: var(--medium);
+  }
+  .unclear ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+  /* Medicine list */
+  .med-list { display: grid; gap: 14px; }
+  .med-item {
+    border: 1.5px solid var(--line);
+    border-left-width: 6px;
+    border-radius: 18px;
+    padding: 18px;
+    background: var(--bg);
+    display: grid;
+    gap: 12px;
+  }
+  .med-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .med-name { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .med-purpose { margin: 2px 0 0; color: var(--muted); font-size: 0.94rem; }
+  .med-exp {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--card);
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .slot {
+    padding: 8px 6px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 0.85rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    opacity: 0.45;
+  }
+  .slot.on {
+    opacity: 1;
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    font-weight: 700;
+  }
+  .slot small { display: block; color: var(--muted); font-weight: 500; }
+  .meta-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  /* Symptom check */
+  .sym-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .sym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs { grid-template-columns: 1fr; }
+  }
+  .sym-btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.94rem;
+    padding: 14px 10px;
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sym-btn.danger { color: var(--high); border-color: rgba(200, 32, 42, 0.3); }
+  .sym-btn[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--white);
+    border-color: var(--brand);
+  }
+  .sym-btn.danger[aria-pressed="true"] {
+    background: var(--high);
+    color: var(--white);
+    border-color: var(--high);
+  }
+  textarea {
+    font: inherit;
+    width: 100%;
+    min-height: 76px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+  }
+  .risk-box {
+    border-radius: 20px;
+    padding: 20px;
+    color: var(--white);
+    display: grid;
+    gap: 12px;
+  }
+  .risk-box.high { background: var(--high); }
+  .risk-box.medium { background: var(--medium); }
+  .risk-box.low { background: var(--low); }
+  .risk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .risk-box h3 { margin: 0; font-size: 1.35rem; }
+  .risk-box p { margin: 0; font-size: 1.05rem; }
+  .risk-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .risk-meta { font-size: 0.88rem; color: var(--muted); }
+
+  /* Platform section */
+  .platforms {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .platforms { grid-template-columns: 1fr; }
+  }
+  .plat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .plat h3 { margin: 0; font-size: 1.05rem; }
+  .plat p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+  .plat a { color: var(--brand); font-weight: 700; text-decoration: none; font-size: 0.92rem; }
+  .plat a:hover { text-decoration: underline; }
+
+  .error-text { color: var(--high); font-weight: 600; margin: 0; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    padding: 28px 0 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+        </span>
+        <span>ArogyaSaathi</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation">
+        <a class="nav-link" href="/asha">ASHA live alerts</a>
+        <a class="nav-link" href="https://github.com/mohammedsharukhh/arogyasaathi" target="_blank" rel="noopener">GitHub (iOS + Android)</a>
+      </nav>
+    </div>
+
+    <div class="hero">
+      <h1>Your medicines, explained aloud in your language</h1>
+      <p>Point a phone at any handwritten prescription. Gemini 4 Neon reads every medicine, explains it in simple Kannada, Hindi, or English, and alerts the ASHA worker on danger signs.</p>
+      <div class="lang-bar" role="group" aria-label="Response language">
+        <button type="button" class="lang-btn" data-lang="Kannada" aria-pressed="true">ಕನ್ನಡ (Kannada)</button>
+        <button type="button" class="lang-btn" data-lang="Hindi" aria-pressed="false">हिंदी (Hindi)</button>
+        <button type="button" class="lang-btn" data-lang="English" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Live demo tools">
+    <button type="button" class="tab-btn" id="tab-rx" role="tab" aria-selected="true" aria-controls="panel-rx">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7V2H4c-1.1 0-2 .9-2 2v7h2V4zm6 9-4 5h12l-3-4-2.03 2.71L10 13zm7-4.5c0-.83-.67-1.5-1.5-1.5S14 7.67 14 8.5s.67 1.5 1.5 1.5S17 9.33 17 8.5zM20 2h-7v2h7v7h2V4c0-1.1-.9-2-2-2zm0 18h-7v2h7c1.1 0 2-.9 2-2v-7h-2v7zM4 13H2v7c0 1.1.9 2 2 2h7v-2H4v-7z"/></svg>
+      <span>Scan prescription</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-sym" role="tab" aria-selected="false" aria-controls="panel-sym">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z"/></svg>
+      <span>Red-flag health check</span>
+    </button>
+  </div>
+
+  <!-- Tab 1: Prescription Reader -->
+  <section class="panel" id="panel-rx" role="tabpanel" aria-labelledby="tab-rx">
+    <div>
+      <h2>Try reading a sample prescription</h2>
+      <p class="muted">Upload a sample handwritten or printed prescription photo. Photos are processed live by Gemini 4 Neon and never stored.</p>
+    </div>
+
+    <label class="dropzone" for="rxFile">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="var(--brand)" aria-hidden="true"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+      <strong>Choose a prescription photo (JPEG or PNG)</strong>
+      <span class="muted">Use sample or mock prescriptions only, no real patient data.</span>
+      <input id="rxFile" type="file" accept="image/*">
+    </label>
+
+    <div class="preview-wrap" id="rxPreviewWrap" hidden>
+      <img id="rxPreview" alt="Selected prescription preview">
+      <div>
+        <div id="rxFileName" style="font-weight:700"></div>
+        <div class="muted" style="font-size:.9rem">Ready to read with Gemini 4 Neon</div>
+      </div>
+      <button type="button" class="btn btn-primary" id="rxSubmit" style="margin-left:auto">Read prescription</button>
+    </div>
+
+    <div class="status-bar" id="rxLoading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Reading handwriting with Gemini 4 Neon (takes 5 to 20 seconds)...</span>
+    </div>
+    <p class="error-text" id="rxError" hidden></p>
+
+    <div id="rxResult" hidden style="display:grid;gap:16px">
+      <div id="rxUnclear" class="unclear" hidden>
+        <div class="unclear-head">
+          <span>Please confirm with your doctor or pharmacist</span>
+          <button type="button" class="btn btn-listen" id="unclearSpeak">Listen</button>
+        </div>
+        <ul id="rxUnclearList"></ul>
+      </div>
+      <div id="rxMeds" class="med-list"></div>
+      <p class="muted" id="rxWarning" hidden></p>
+    </div>
+  </section>
+
+  <!-- Tab 2: Red-flag Symptom Check -->
+  <section class="panel" id="panel-sym" role="tabpanel" aria-labelledby="tab-sym" hidden>
+    <div>
+      <h2>Check danger signs in a second</h2>
+      <p class="muted">Scored live by Gemini Decision 1 with a hard-coded danger-word safety net. High or medium risk alerts appear immediately on the ASHA dashboard.</p>
+    </div>
+
+    <div class="sym-grid" id="symGrid"></div>
+
+    <textarea id="symNote" placeholder="Or describe symptoms in English, Kannada, or Hindi..."></textarea>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-primary" id="symSubmit" disabled>Check now</button>
+      <button type="button" class="btn btn-outline" id="symClear">Clear</button>
+    </div>
+
+    <div class="status-bar" id="symLoading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Checking danger signs with Gemini Decision 1...</span>
+    </div>
+    <p class="error-text" id="symError" hidden></p>
+
+    <div id="symResult" hidden style="display:grid;gap:12px">
+      <div class="risk-box" id="riskBox">
+        <div class="risk-top">
+          <h3 id="riskTitle"></h3>
+          <button type="button" class="btn btn-listen" id="riskSpeak">Listen</button>
+        </div>
+        <p id="riskAdvice"></p>
+        <div class="risk-actions" id="riskActions"></div>
+      </div>
+      <div class="risk-meta" id="riskMeta"></div>
+    </div>
+  </section>
+
+  <!-- Mobile apps + ASHA -->
+  <section class="platforms" aria-label="Apps and components">
+    <div class="plat">
+      <h3>iOS app (SwiftUI)</h3>
+      <p>Native iPhone app with document scanner, Gemini TTS, daily dose reminders, teach-back voice quiz, and strip identifier.</p>
+      <a href="https://github.com/mohammedsharukhh/arogyasaathi/tree/main/ios" target="_blank" rel="noopener">Browse iOS source</a>
+    </div>
+    <div class="plat">
+      <h3>Android app (Jetpack Compose)</h3>
+      <p>Full native Android build with ML Kit document scanner, Taken and snooze notifications, Kannada/Hindi/English UI, and Google Places.</p>
+      <a href="https://github.com/mohammedsharukhh/arogyasaathi/tree/main/android" target="_blank" rel="noopener">Browse Android source</a>
+    </div>
+    <div class="plat">
+      <h3>ASHA live dashboard</h3>
+      <p>Real-time Firestore alert feed for community health workers to triage red-flag symptoms and mark household visits.</p>
+      <a href="/asha">Open ASHA dashboard</a>
+    </div>
+  </section>
+
+  <footer>
+    Built for Gemini 4 Sprints, Bengaluru (Gemini 4 Neon, Gemini Decision 1, Gemini TTS, Cloud Run, Firestore, Google Places). Guidance only, never a diagnosis. Always follow your doctor.
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let currentLang = "Kannada";
+let selectedFile = null;
+let currentAudio = null;
+let activeSpeakBtn = null;
+
+// Language switcher
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentLang = btn.dataset.lang;
+    document.querySelectorAll(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  });
+});
+
+// Tabs
+function switchTab(which) {
+  const isRx = which === "rx";
+  $("tab-rx").setAttribute("aria-selected", String(isRx));
+  $("tab-sym").setAttribute("aria-selected", String(!isRx));
+  $("panel-rx").hidden = !isRx;
+  $("panel-sym").hidden = isRx;
+}
+$("tab-rx").addEventListener("click", () => switchTab("rx"));
+$("tab-sym").addEventListener("click", () => switchTab("sym"));
+
+// Voice playback via live POST /speak (Gemini TTS)
+function stopAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if (activeSpeakBtn) {
+    activeSpeakBtn.classList.remove("playing");
+    activeSpeakBtn.textContent = "Listen";
+    activeSpeakBtn.disabled = false;
+    activeSpeakBtn = null;
+  }
+}
+
+async function speakText(text, btn) {
+  if (activeSpeakBtn === btn) { stopAudio(); return; }
+  stopAudio();
+  activeSpeakBtn = btn;
+  btn.disabled = true;
+  btn.textContent = "Loading voice...";
+  try {
+    const fd = new FormData();
+    fd.append("text", text);
+    fd.append("lang", currentLang);
+    const res = await fetch("/speak", { method: "POST", body: fd });
+    if (!res.ok) throw new Error("TTS failed");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    currentAudio = audio;
+    btn.disabled = false;
+    btn.classList.add("playing");
+    btn.textContent = "Stop";
+    audio.onended = () => { URL.revokeObjectURL(url); stopAudio(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); stopAudio(); };
+    await audio.play();
+  } catch {
+    stopAudio();
+  }
+}
+
+// Resize image to max 1600px JPEG before upload (matches mobile apps)
+async function resizeToJpeg(file) {
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = url;
+  });
+  URL.revokeObjectURL(url);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b || file), "image/jpeg", 0.65));
+}
+
+$("rxFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  $("rxFileName").textContent = file.name;
+  $("rxPreview").src = URL.createObjectURL(file);
+  $("rxPreviewWrap").hidden = false;
+  $("rxError").hidden = true;
+});
+
+const MED_COLORS = ["#1e63c8", "#7e3faf", "#c2185b", "#3f51b5", "#00796b", "#e65100", "#6d4c41"];
+const SLOTS = [
+  { key: "morning", label: "Morning", match: (h) => h >= 4 && h <= 10 },
+  { key: "afternoon", label: "Afternoon", match: (h) => h >= 11 && h <= 15 },
+  { key: "evening", label: "Evening", match: (h) => h >= 16 && h <= 19 },
+  { key: "night", label: "Night", match: (h) => h >= 20 || h <= 3 },
+];
+const FOOD_LABEL = { before: "Before food", after: "After food", any: "Any time", unknown: "Confirm food timing" };
+
+$("rxSubmit").addEventListener("click", async () => {
+  if (!selectedFile) return;
+  stopAudio();
+  $("rxSubmit").disabled = true;
+  $("rxLoading").hidden = false;
+  $("rxError").hidden = true;
+  $("rxResult").hidden = true;
+  try {
+    const jpeg = await resizeToJpeg(selectedFile);
+    const fd = new FormData();
+    fd.append("image", jpeg, "rx.jpg");
+    fd.append("lang", currentLang);
+    const res = await fetch("/read-prescription", { method: "POST", body: fd });
+    if (!res.ok) throw new Error("Server returned HTTP " + res.status);
+    const data = await res.json();
+    renderPrescription(data);
+  } catch (err) {
+    $("rxError").textContent = "Could not read prescription: " + err.message;
+    $("rxError").hidden = false;
+  } finally {
+    $("rxSubmit").disabled = false;
+    $("rxLoading").hidden = true;
+  }
+});
+
+function renderPrescription(rx) {
+  const unclear = rx.unclear_items || [];
+  if (unclear.length) {
+    $("rxUnclearList").replaceChildren(...unclear.map((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      return li;
+    }));
+    $("unclearSpeak").onclick = () => speakText(unclear.join(". "), $("unclearSpeak"));
+    $("rxUnclear").hidden = false;
+  } else {
+    $("rxUnclear").hidden = true;
+  }
+
+  const meds = rx.medicines || [];
+  if (!meds.length) {
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "No medicines detected in this photo. Try a clearer, well-lit sample prescription.";
+    $("rxMeds").replaceChildren(p);
+  } else {
+    $("rxMeds").replaceChildren(...meds.map((m, idx) => {
+      const card = document.createElement("article");
+      card.className = "med-item";
+      card.style.borderLeftColor = MED_COLORS[idx % MED_COLORS.length];
+
+      const top = document.createElement("div");
+      top.className = "med-top";
+      const info = document.createElement("div");
+      const title = document.createElement("h3");
+      title.className = "med-name";
+      title.textContent = (idx + 1) + ". " + (m.name || "Medicine");
+      const purpose = document.createElement("p");
+      purpose.className = "med-purpose";
+      purpose.textContent = m.purpose || "";
+      info.append(title, purpose);
+
+      const listenBtn = document.createElement("button");
+      listenBtn.type = "button";
+      listenBtn.className = "btn btn-listen";
+      listenBtn.textContent = "Listen";
+      listenBtn.onclick = () => speakText(m.explanation_local || m.name, listenBtn);
+      top.append(info, listenBtn);
+
+      const exp = document.createElement("p");
+      exp.className = "med-exp";
+      exp.textContent = m.explanation_local || "";
+
+      const slots = document.createElement("div");
+      slots.className = "slots";
+      const times = m.times || [];
+      SLOTS.forEach((s) => {
+        const hit = times.find((t) => {
+          const h = parseInt(String(t).split(":")[0], 10);
+          return !Number.isNaN(h) && s.match(h);
+        });
+        const box = document.createElement("div");
+        box.className = "slot" + (hit ? " on" : "");
+        box.textContent = s.label;
+        const sm = document.createElement("small");
+        sm.textContent = hit || "—";
+        box.append(sm);
+        slots.append(box);
+      });
+
+      const meta = document.createElement("div");
+      meta.className = "meta-row";
+      const addTag = (txt) => {
+        if (!txt) return;
+        const sp = document.createElement("span");
+        sp.className = "tag";
+        sp.textContent = txt;
+        meta.append(sp);
+      };
+      addTag(m.dose);
+      addTag(FOOD_LABEL[m.with_food] || m.with_food);
+      if (m.duration_days) addTag(m.duration_days + " days");
+
+      card.append(top, exp, slots, meta);
+      return card;
+    }));
+  }
+
+  if (rx.warning) {
+    $("rxWarning").textContent = rx.warning;
+    $("rxWarning").hidden = false;
+  } else {
+    $("rxWarning").hidden = true;
+  }
+  $("rxResult").hidden = false;
+}
+
+// Symptom check
+const SYMPTOMS = [
+  { id: "chest pain", label: "Chest pain", danger: true },
+  { id: "breathing trouble", label: "Breathing trouble", danger: true },
+  { id: "heavy bleeding", label: "Heavy bleeding", danger: true },
+  { id: "fainting", label: "Fainting", danger: true },
+  { id: "fits", label: "Fits / seizure", danger: true },
+  { id: "very high fever", label: "Very high fever", danger: true },
+  { id: "headache", label: "Headache", danger: false },
+  { id: "cough", label: "Cough", danger: false },
+  { id: "tiredness", label: "Tiredness", danger: false },
+];
+const pickedSymptoms = new Set();
+
+function updateSymButton() {
+  $("symSubmit").disabled = pickedSymptoms.size === 0 && !$("symNote").value.trim();
+}
+
+SYMPTOMS.forEach((s) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "sym-btn" + (s.danger ? " danger" : "");
+  b.textContent = s.label;
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    if (pickedSymptoms.has(s.id)) pickedSymptoms.delete(s.id);
+    else pickedSymptoms.add(s.id);
+    b.setAttribute("aria-pressed", String(pickedSymptoms.has(s.id)));
+    updateSymButton();
+  });
+  $("symGrid").append(b);
+});
+
+$("symNote").addEventListener("input", updateSymButton);
+$("symClear").addEventListener("click", () => {
+  stopAudio();
+  pickedSymptoms.clear();
+  document.querySelectorAll(".sym-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  $("symNote").value = "";
+  $("symResult").hidden = true;
+  $("symError").hidden = true;
+  updateSymButton();
+});
+
+$("symSubmit").addEventListener("click", async () => {
+  const parts = [...pickedSymptoms];
+  const note = $("symNote").value.trim();
+  if (note) parts.push(note);
+  const text = parts.join(", ");
+  if (!text) return;
+
+  stopAudio();
+  $("symSubmit").disabled = true;
+  $("symLoading").hidden = false;
+  $("symError").hidden = true;
+  $("symResult").hidden = true;
+
+  try {
+    const fd = new FormData();
+    fd.append("symptoms", text);
+    fd.append("lang", currentLang);
+    fd.append("household", "demo-lakshmamma");
+    const res = await fetch("/check-symptoms", { method: "POST", body: fd });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    renderRisk(data);
+  } catch (err) {
+    $("symError").textContent = "Health check failed: " + err.message;
+    $("symError").hidden = false;
+  } finally {
+    $("symLoading").hidden = true;
+    updateSymButton();
+  }
+});
+
+function renderRisk(r) {
+  const box = $("riskBox");
+  box.className = "risk-box " + (r.risk === "high" ? "high" : r.risk === "medium" ? "medium" : "low");
+  $("riskTitle").textContent =
+    r.risk === "high" ? "Danger sign: get help now"
+    : r.risk === "medium" ? "Needs a check today"
+    : "No danger signs found";
+  $("riskAdvice").textContent = r.advice_local || "";
+  $("riskSpeak").onclick = () => speakText(r.advice_local || "", $("riskSpeak"));
+
+  const actions = $("riskActions");
+  actions.replaceChildren();
+  if (r.risk === "high") {
+    const a108 = document.createElement("a");
+    a108.className = "btn";
+    a108.style.background = "#ffffff";
+    a108.style.color = "#c8202a";
+    a108.href = "tel:108";
+    a108.textContent = "Call 108 ambulance";
+    actions.append(a108);
+  }
+  if (r.alert_sent) {
+    const ashaLink = document.createElement("a");
+    ashaLink.className = "btn";
+    ashaLink.style.background = "rgba(255,255,255,0.2)";
+    ashaLink.style.color = "#ffffff";
+    ashaLink.href = "/asha";
+    ashaLink.textContent = "View alert on ASHA dashboard";
+    actions.append(ashaLink);
+  }
+
+  const conf = Math.round((r.confidence || 0) * 100);
+  const secs = ((r.latency_ms || 0) / 1000).toFixed(1);
+  $("riskMeta").textContent =
+    (r.decided_by === "gemini-decision-1"
+      ? "Gemini Decision 1 (" + conf + "% confidence, " + secs + " s)"
+      : "Safety keyword check") +
+    (r.alert_sent ? " — alert logged to Firestore for ASHA worker" : "");
+  $("symResult").hidden = false;
+}
+</script>
+</body>
+</html>

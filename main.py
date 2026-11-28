@@ -365,12 +365,18 @@ def _try_search(query: str, lat: float, lng: float, key: str) -> list[dict]:
 # --- ASHA dashboard: a live list of alerts for the health worker, behind an access code ---
 
 ASHA_CODE = os.environ.get("ASHA_CODE", "")
+INDEX_PAGE = (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
 ASHA_PAGE = (Path(__file__).parent / "asha.html").read_text(encoding="utf-8")
 
 
 def check_asha_code(code: str | None) -> None:
     if not ASHA_CODE or not code or not hmac.compare_digest(code.encode(), ASHA_CODE.encode()):
         raise HTTPException(status_code=401, detail="Wrong access code")
+
+
+@app.get("/", response_class=HTMLResponse)
+def home_page():
+    return INDEX_PAGE
 
 
 @app.get("/asha", response_class=HTMLResponse)
